@@ -15,7 +15,7 @@
 }
 .label { font: 500 13px monospace; text-transform: uppercase; letter-spacing: .09em; }
 
-.story.enhanced { height: 450svh; }
+
 .enhanced .pin {
   position: sticky; top: 0; height: 100svh;
   display: grid; grid-template-rows: auto 1fr auto;
@@ -67,8 +67,9 @@
   .copy p:last-child { font-size: clamp(14px,2svh,18px); line-height: 1.4; }
   .scene svg { max-height: 36svh; }
   .story-footer { padding-block: 10px 18px; }
-  .steps { gap: 5px; }
-  .story-footer a { padding-inline: 14px; gap: 6px; }
+  .steps { gap: 2px; }
+  .steps button { width: clamp(26px, 7.6vw, 40px); font-size: 12px; }
+  .story-footer a { padding-inline: 9px; gap: 4px; }
   .enhanced header { height: 9svh; }
 }
 @media(max-height:700px) and (max-width:559px) {
@@ -107,4 +108,3 @@
   .pin header nav { gap: 10px; font-size: 13px; }
   .pin header [data-slot] { padding-inline: 10px; }
 }
-

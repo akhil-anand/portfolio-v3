@@ -8,7 +8,7 @@ function phase(p:number, start:number, end:number) {
   return t*t*(3-2*t);
 }
 
-// Each row follows one solid from the desktop through all four assemblies.
+// Each row follows one solid from the desktop through each assembly.
 // Coordinates are for the front face, followed by its extrusion and shear.
 type Pose = [x:number,y:number,w:number,h:number,r:number,dx:number,dy:number,skewX:number,skewY:number];
 const shapes: Pose[][] = [
@@ -17,24 +17,33 @@ const shapes: Pose[][] = [
     [451,390,160,135,9,42,-30,0,.18],
     [312,282,244,446,36,5,6,-.12,.12],
     [300,413,356,120,12,0,23,-.84,0],
+    [300,350,324,106,162,0,85,0,0],
+    [300,403,340,84,12,0,12,0,0],
+    [450,410,204,132,12,16,-14,0,.09],
   ],
   [ // Keyboard → left rack → inner frame → business logic
     [235,434,322,100,9,0,13,-.41,.13],
     [104,390,160,135,9,42,-30,0,.18],
     [306,276,244,446,36,5,6,-.12,.12],
     [300,260,356,120,12,0,23,-.84,0],
+    [300,235,324,106,162,0,85,0,0],
+    [300,270,340,84,12,0,12,0,0],
+    [130,410,204,132,12,16,-14,0,.09],
   ],
   [ // Monitor → upper rack → display → interface
     [285,189,388,261,18,30,-20,0,.13],
     [278,123,160,135,9,42,-30,0,.18],
     [300,270,244,446,36,5,6,-.12,.12],
     [300,107,356,120,12,0,23,-.84,0],
+    [300,120,324,106,162,0,85,0,0],
+    [300,137,340,84,12,0,12,0,0],
+    [286,130,240,136,9,28,-22,0,.09],
   ],
 ];
 
 function pose(index:number,p:number) {
   const keys = shapes[index];
-  const step = Math.min(2,Math.floor(p));
+  const step = Math.min(keys.length-2,Math.floor(p));
   const t = p-step;
   const delay = [.1,.05,0][index];
   const travel = phase(t,.04+delay,.88+delay);
@@ -44,8 +53,8 @@ function pose(index:number,p:number) {
     i<2 ? travel : i<5 ? resize : hinge)) as Pose;
   // Follow separate arcs so the casings don't hide one another in transit.
   const arc = 4*travel*(1-travel);
-  values[0] += arc * [[41,-42,-25],[65,-65,0],[74,-65,0]][step][index];
-  values[1] += arc * [[-48,-33,-22],[-43,-43,-40],[24,0,-24]][step][index];
+  values[0] += arc * [[41,-42,-25],[65,-65,0],[74,-65,0],[43,-43,20],[-45,32,45],[30,-60,65]][step][index];
+  values[1] += arc * [[-48,-33,-22],[-43,-43,-40],[24,0,-24],[18,0,-18],[15,0,-15],[12,34,-20]][step][index];
   if (step===2) values[3] = mix(keys[2][3],keys[3][3],phase(t,.02,.59));
   return values;
 }
@@ -93,22 +102,96 @@ function PhoneDetail({p,w,h}:{p:number;w:number;h:number}) {
   </g>;
 }
 
+function StackDetail({index,p,w,h,dy}:{index:number;p:number;w:number;h:number;dy:number}) {
+  const database = phase(p,3.33,3.88)*(1-phase(p,4.1,4.62));
+  const stream = phase(p,4.36,4.88)*(1-phase(p,5.1,5.52));
+  const deploy = phase(p,5.48,5.9);
+  return <>
+    {database>0 && <g opacity={database}>
+      <path d={`M${-w*.34} ${h*.41+dy*.46}l44 10`} strokeWidth="7"/>
+      {[0,1,2].map(i=><circle key={i} cx={w*.18+i*22} cy={h*.46+dy*.49-i*4} r="6"
+        fill={i===0?fire:paper} className="signal" style={{animationDelay:i*.28+"s"}}/>)}
+      {index===2 && <ellipse rx={w*.37} ry={h*.33} fill={fire}/>}
+    </g>}
+    {stream>0 && <g opacity={stream} transform={`scale(${w/340} ${h/84})`}>
+      <text x="-146" y="7" fontSize="20">P{2-index}</text>
+      {rows(5).map(i=><g key={i} transform={`translate(${-82+49*i} 0)`}>
+        <rect x="-18" y="-22" width="37" height="44" rx="5" fill={i===(4-index)?fire:paper}/>
+        <path d="M-9 -7h18M-9 2h11" strokeWidth="3"/>
+      </g>)}
+    </g>}
+    {deploy>0 && <g opacity={deploy} transform={`scale(${w/200} ${h/128})`}>
+      {index===2 && <>
+        {rows(10).map(i=><path key={i} d={`M${-81+i*18} -50v100`} strokeWidth="5" stroke="#b93908"/>)}
+        <rect x="-64" y="-24" width="128" height="48" rx="5"/>
+        <text textAnchor="middle" y="8" fontSize="23">Docker</text>
+      </>}
+      {index===1 && <>
+        <path d="M-39 11a19 19 0 0 1-1-38 31 31 0 0 1 60-2 21 21 0 1 1 16 40Z" fill={fire}/>
+        <text textAnchor="middle" y="47" fontSize="23">AWS</text>
+      </>}
+      {index===0 && <>
+        {[-44,-12].map(y=><g key={y} transform={`translate(0 ${y})`}>
+          <rect x="-68" width="136" height="24" rx="4"/>
+          <path d="M-56 12h48" strokeWidth="5"/>
+          <circle cx="51" cy="12" r="5" fill={fire} className="signal"/>
+        </g>)}
+        <text textAnchor="middle" y="46" fontSize="21">On-premises</text>
+      </>}
+    </g>}
+  </>;
+}
+
+function Routes({p,parts}:{p:number;parts:Pose[]}) {
+  const stream = phase(p,4.43,4.94)*(1-phase(p,5.08,5.52));
+  const release = phase(p,5.33,5.92);
+  return <>
+    {stream>0 && <g opacity={stream}>
+      {parts.map(([,y],i)=><g key={i}>
+        <path d={`M51 270V${y}H549V270`} fill="none" strokeWidth="5"/>
+        <path d={`M51 ${y}H549`} stroke={fire} strokeWidth="8" strokeDasharray="12 38" className="packets" style={{animationDelay:i*.35+"s"}}/>
+        <path d={`M95 ${y-8}l10 8-10 8M499 ${y-8}l10 8-10 8`} fill="none" strokeWidth="4"/>
+      </g>)}
+      {[51,549].map(x=><g key={x} transform={`translate(${x} 270) scale(${stream})`}>
+        <circle r="34" fill={fire}/>
+        <path d="M-9-17L15 0-9 17z"/>
+      </g>)}
+      <text x="300" y="64" textAnchor="middle">Kafka topic</text>
+    </g>}
+    {release>0 && <g opacity={release}>
+      {parts.slice(0,2).map(([x,y],i)=>{
+        const d = `M${parts[2][0]} ${parts[2][1]}V266H${x}V${y}`;
+        return <g key={i}>
+          <path d={d} fill="none" strokeWidth="6"/>
+          <path d={d} fill="none" className="packets" stroke={fire} strokeWidth="8" strokeDasharray="14 36"/>
+          <circle cx={x} cy="266" r="21" fill={fire}/>
+          <path d={`M${x-10} 265l7 7 14-15`} fill="none" strokeWidth="5"/>
+        </g>;
+      })}
+    </g>}
+  </>;
+}
+
 function Solid({index,p,shape}:{index:number;p:number;shape:Pose}) {
   const [x,y,w,h,r,dx,dy,sx,sy] = shape;
   const phone = phase(p,1.42,1.88)*(1-phase(p,2.1,2.68));
-  const layer = phase(p,2.53,2.92);
+  const layer = phase(p,2.53,2.92)*(1-phase(p,3.06,3.46));
+  const accent = index===1 ? phase(p,2.53,2.92)*(1-phase(p,4.1,4.65))
+    : index===2 ? phase(p,5.3,5.87) : 0;
   const exposed = Math.max(
     phase(p,1.23,1.52)*(1-phase(p,1.62,1.87)),
     phase(p,2.1,2.39)*(1-phase(p,2.56,2.8)),
   );
   const finish = index===1 ? fire : index===2 ? ink : side;
-  const face = {x:-w/2,y:-h/2,width:w,height:h,rx:r};
+  const face = {x:-w/2,y:-h/2,width:w,height:h,rx:r,ry:Math.min(r,h/2)};
   return <g transform={`matrix(1 ${sy} ${sx} 1 ${x} ${y})`}>
     {/* Sweep the rounded silhouette along the depth vector. */}
     {rows(19).map(i=><rect key={i} {...face} transform={`translate(${dx*(18-i)/18} ${dy*(18-i)/18})`}
       fill={side} stroke={i===0||i===18?ink:side} strokeWidth={i===0||i===18?3:1}/>)}
     <rect {...face} fill={index===2 ? paper : "#e5e3d9"}/>
-    <rect {...face} fill={finish} opacity={index===1 ? Math.max(phone,layer) : phone}/>
+    <rect {...face} fill={finish} opacity={phone}/>
+    <rect {...face} fill={fire} opacity={accent}/>
+    {p>3 && <StackDetail index={index} p={p} w={w} h={h} dy={dy}/>}
     <DesktopDetail index={index} p={p}/>
     {rows(3).map(i=>{
       const open = phase(p,.28+.07*i,.7+.07*i)*(1-phase(p,1.12+.07*i,1.48+.07*i));
@@ -151,7 +234,7 @@ export function Illustration({index,ref}:{index:number;ref:Ref<MorphHandle>}) {
   const parts = shapes.map((_,i)=>pose(i,p));
   const network = phase(p,.26,.79)*(1-phase(p,1.19,1.65));
   const stand = 1-phase(p,0,.35);
-  const cables = phase(p,2.32,2.85);
+  const cables = phase(p,2.32,2.85)*(1-phase(p,3.12,3.58));
   return <svg viewBox="0 0 600 540" aria-hidden="true" stroke={ink} strokeWidth="3" fill={paper} strokeLinejoin="round" strokeLinecap="round">
     {stand>0 && <g transform={`translate(285 281) skewY(7) scale(1 ${stand})`}>
       <path d="M-34 0h68l10 78h42v14H-86V78h42z" fill={side}/>
@@ -172,7 +255,7 @@ export function Illustration({index,ref}:{index:number;ref:Ref<MorphHandle>}) {
       </g>
     </g>}
     {cables>0 && [-120,0,120].map(x=><path key={x} d={`M${300+x} ${parts[2][1]}V${parts[0][1]}`} strokeDasharray="8 10" className="packets" stroke={fire} opacity={cables}/>)}
+    {p>4 && <Routes p={p} parts={parts}/>}
     {parts.map((shape,i)=><Solid key={i} index={i} shape={shape} p={p}/>)}
   </svg>;
 }
-

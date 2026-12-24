@@ -13,10 +13,12 @@ const projects = [
   ["Recipe Book", "recipe-book", "A recipe collection backed by a document database and an Express API.", "React · Redux · MongoDB", false],
 ] as const;
 const stack = [
-  ["Frontend", "React", "Angular", "Next.js", "TypeScript", "JavaScript", "Redux", "Tailwind CSS", "shadcn/ui", "Anime.js"],
-  ["Backend", "Node.js", "Express", "NestJS", "REST APIs"],
-  ["Databases", "SQLite", "MongoDB", "Mongoose"],
-  ["Delivery", "GitHub Actions", "Docker"],
+  ["Frontend", "React", "Angular", "Next.js", "React Native", "TypeScript", "JavaScript", "Redux", "Tailwind CSS", "shadcn/ui", "Anime.js"],
+  ["Backend", "Node.js", "Express", "NestJS", "Microservices", "REST APIs"],
+  ["Data & search", "MongoDB", "PostgreSQL", "Microsoft SQL Server", "Elasticsearch", "SQLite", "Mongoose"],
+  ["Event messaging", "Apache Kafka"],
+  ["Design patterns", "Facade", "Repository"],
+  ["DevOps", "CI/CD", "GitHub Actions", "Docker", "AWS", "On-premises deployments"],
 ];
 
 export default function Home() {
@@ -57,5 +59,3 @@ export default function Home() {
     </footer>
   </main>;
 }
-
-

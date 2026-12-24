@@ -9,21 +9,36 @@ import { Illustration, type MorphHandle } from "./illustrations";
 const scenes = [
   {
     label: "Full-stack developer", title: ["Akhil", "Anand"],
-    copy: "I’ve spent 6+ years building web apps, from React interfaces and backend APIs to databases and CI/CD pipelines.",
+    copy: "I’ve spent 6+ years building full-stack applications. On the web, I use React, Angular and Next.js to turn designs into working interfaces.",
   },
   {
     label: "Backend engineering", title: ["Distributed", "systems"],
-    copy: "When several clients ask for the same forecast, my Weather API Proxy can serve a cached response. That saves a round trip to the weather service.",
+    copy: "I build APIs and microservices with Node.js, Express and NestJS. My weather proxy caches forecasts so repeat requests can skip a call to the weather service.",
   },
   {
-    label: "Mobile web", title: ["Mobile", "interfaces"],
-    copy: "SplitTrip helps friends settle expenses on the go. I calculate shares in whole cents so the amounts on everyone’s screen add up to the bill.",
+    label: "Frontend engineering", title: ["Mobile", "interfaces"],
+    copy: "I build mobile apps with React Native and responsive web apps with React. In SplitTrip, friends can check expenses and settle up from a phone.",
   },
   {
-    label: "System design", title: ["Software", "architecture"],
-    copy: "In Studio Desk, a single interface connects React components to project actions. I can change how the app stores data without rewriting the screens.",
+    label: "System design", title: ["Design", "patterns"],
+    copy: "In Studio Desk, a Facade gives React components one place to call project actions. I use the Repository pattern to keep queries out of business logic.",
+  },
+  {
+    label: "Databases", title: ["Data &", "search"],
+    copy: "I model documents in MongoDB and relational data in PostgreSQL and Microsoft SQL Server. For full-text search, I use Elasticsearch.",
+  },
+  {
+    label: "Apache Kafka", title: ["Event", "messaging"],
+    copy: "I use Kafka to pass events between services. A producer writes to a topic, and consumers can read the same events at their own pace.",
+  },
+  {
+    label: "DevOps & CI/CD", title: ["Build &", "deploy"],
+    copy: "I automate builds and tests with GitHub Actions, package services in Docker containers and deploy them to AWS or on-premises servers.",
   },
 ];
+
+const last = scenes.length - 1;
+const scrollLength = last + 0.5;
 
 export function Art({ children }: { children: ReactNode }) {
   const drawing = useRef<MorphHandle>(null);
@@ -40,16 +55,17 @@ export function Art({ children }: { children: ReactNode }) {
     function setup() {
       dispose();
       if (!media.matches) return;
+      root.style.height = `${(scrollLength + 1)*100}svh`;
       root.classList.add("enhanced");
       const progress = { scene: 0 };
       const morph = animate(progress, {
-        scene: [0, scenes.length-1], duration: 3000, ease: "linear", autoplay: false,
+        scene: [0, last], duration: last * 1000, ease: "linear", autoplay: false,
       });
       let frame = 0;
       function update() {
         frame = 0;
         const distance = root.offsetHeight - pin.offsetHeight;
-        const position = Math.max(0, Math.min(3, -root.getBoundingClientRect().top / distance * 3.5));
+        const position = Math.max(0, Math.min(last, -root.getBoundingClientRect().top / distance * scrollLength));
         morph.seek(position * 1000);
         drawing.current?.renderAt(progress.scene);
         panels.forEach((panel,i) => {
@@ -65,7 +81,7 @@ export function Art({ children }: { children: ReactNode }) {
       }
       controls.forEach((button,i) => {
         button.onclick = () => window.scrollTo({
-          top: scrollY + root.getBoundingClientRect().top + (root.offsetHeight-pin.offsetHeight)*i/3.5,
+          top: scrollY + root.getBoundingClientRect().top + (root.offsetHeight-pin.offsetHeight)*i/scrollLength,
           behavior: "smooth",
         });
       });
@@ -81,6 +97,7 @@ export function Art({ children }: { children: ReactNode }) {
         panels.forEach(panel=>panel.classList.remove("active"));
         controls.forEach(button=>{button.onclick = null;});
         root.classList.remove("enhanced");
+        root.style.removeProperty("height");
         dispose = () => {};
       };
     }
@@ -109,15 +126,12 @@ export function Art({ children }: { children: ReactNode }) {
         })}
       </div>
       <div className="story-footer">
-        <Button asChild className="gap-4 rounded-full bg-neutral-950 px-5 text-sm font-medium text-white hover:bg-orange-700"><a href="#work">View my work <ArrowDown/></a></Button>
+        <Button asChild className="gap-4 rounded-full bg-neutral-950 px-5 text-sm font-medium text-white hover:bg-orange-700"><a href="#work" aria-label="View my work"><span className="hidden sm:inline">View my work</span><span className="sm:hidden">Work</span><ArrowDown/></a></Button>
         <div className="steps">
           <span className="label hidden lg:inline">Scroll to explore ↓</span>
-          {scenes.map(({title},i)=><button key={i} aria-label={title.join(" ")} type="button">0{i+1}</button>)}
+          {scenes.map(({title},i)=><button key={i} title={title.join(" ")} aria-label={title.join(" ")} type="button">0{i+1}</button>)}
         </div>
       </div>
     </div>
   </section>;
 }
-
-
-
