@@ -1,12 +1,18 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
+
+const pagesExport = process.env.PAGES_EXPORT === "true";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  ...(pagesExport && {
+    output: "export",
+    basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
+    images: { unoptimized: true },
+  }),
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: !pagesExport,
+  partialPrefetching: !pagesExport,
   turbopack: {
     rules: {
       "*.css": {
@@ -18,3 +24,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+

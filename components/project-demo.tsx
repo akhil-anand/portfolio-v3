@@ -17,7 +17,7 @@ export function ProjectDemo({ title, demo }: DemoProps) {
         className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl bg-[#d7e9e3] p-[6%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 md:rounded-3xl"
       >
         <Image
-          src={demo.image}
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}${demo.image}`}
           width={1360}
           height={860}
           alt=""
