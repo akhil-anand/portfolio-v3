@@ -7,12 +7,52 @@ import { TbTopologyStar3, TbApi, TbLayersIntersect, TbDatabase, TbGitBranch, TbS
 export const github = "https://github.com/akhil-anand";
 export const email = "akhilanand.ak01@gmail.com";
 export const projects = [
-  ["SplitTrip", "SplitTrip-test", "A shared travel ledger that splits expenses down to the last cent.", "Next.js · TypeScript", true],
-  ["Studio Desk", "Freelancer-Client-Portal-Test", "A client portal for reviewing milestones, deliverables and feedback in one place.", "React · Redux Toolkit", true],
-  ["Authentication Service", "Authentication-Service-ExpressJS", "Sign out on one device while keeping your other sessions active.", "Express · Docker", false],
-  ["Bookmark Manager", "Bookmark-Manager-NestJS", "Organize bookmarks with searchable tags. A database constraint prevents duplicate tags on each link.", "NestJS · SQLite", false],
-  ["File Upload Service", "File-Upload-NodeJs", "Streams uploads to private storage so memory use stays bounded as files grow.", "Node.js", false],
-  ["Recipe Book", "recipe-book", "A recipe collection backed by a document database and an Express API.", "React · Redux · MongoDB", false],
+  {
+    title: "SplitTrip",
+    repo: "SplitTrip-test",
+    description: "Split group expenses and see who owes whom. Calculating each share in cents keeps the final balance exact.",
+    tools: ["Next.js", "TypeScript"],
+    demo: {
+      url: "https://akhil-anand.github.io/SplitTrip-test/",
+      image: "/projects/splittrip.jpg",
+      hint: "Add a dinner to the Lisbon trip, choose who shared it and check the updated repayments.",
+    },
+  },
+  {
+    title: "Studio Desk",
+    repo: "Freelancer-Client-Portal-Test",
+    description: "Give clients one place to review deliverables, approve milestones and leave feedback on a project.",
+    tools: ["React", "Redux Toolkit"],
+    demo: {
+      url: "https://akhil-anand.github.io/Freelancer-Client-Portal-Test/",
+      image: "/projects/studio-desk.jpg",
+      hint: "Open the Forma project and compare the milestone timeline with its deliverables.",
+    },
+  },
+  {
+    title: "Authentication Service",
+    repo: "Authentication-Service-ExpressJS",
+    description: "Sign out on one device while keeping your other sessions active.",
+    tools: ["Express", "Docker"],
+  },
+  {
+    title: "Bookmark Manager",
+    repo: "Bookmark-Manager-NestJS",
+    description: "Organize bookmarks with searchable tags. A database constraint prevents duplicate tags on each link.",
+    tools: ["NestJS", "SQLite"],
+  },
+  {
+    title: "File Upload Service",
+    repo: "File-Upload-NodeJs",
+    description: "Streams uploads to private storage so memory use stays bounded as files grow.",
+    tools: ["Node.js"],
+  },
+  {
+    title: "Recipe Book",
+    repo: "recipe-book",
+    description: "A recipe collection backed by a document database and an Express API.",
+    tools: ["React", "Redux", "MongoDB"],
+  },
 ] as const;
 
 type Technology = { name: string; icon?: IconType };
@@ -60,4 +100,5 @@ export const stack: [string, ...Technology[]][] = [
     { name: "On-premises deployments", icon: TbServer },
   ],
 ];
+
 
