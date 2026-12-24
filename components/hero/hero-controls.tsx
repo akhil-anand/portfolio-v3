@@ -5,7 +5,7 @@ import { scenes } from "./scenes";
 export function HeroControls() {
   return (
     <div className="story-footer">
-      <Button asChild className="gap-4 rounded-full bg-neutral-950 px-5 text-sm font-medium text-white hover:bg-orange-700">
+      <Button asChild className="gap-4 rounded-full bg-ink px-5 text-sm font-medium text-page hover:bg-orange-700 hover:text-white">
         <a href="#work" aria-label="View my work">
           <span className="hidden sm:inline">View my work</span>
           <span className="sm:hidden">Work</span>
@@ -23,3 +23,4 @@ export function HeroControls() {
     </div>
   );
 }
+

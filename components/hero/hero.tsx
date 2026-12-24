@@ -26,7 +26,7 @@ export function Hero({ children }: { children: ReactNode }) {
                   <Heading>
                     {title[0]}<br />{title[1]}<span className="text-orange-600">.</span>
                   </Heading>
-                  <p className="max-w-[25em] leading-relaxed tracking-tight text-neutral-600 lg:text-xl">{copy}</p>
+                  <p className="max-w-[25em] leading-relaxed tracking-tight text-muted lg:text-xl">{copy}</p>
                 </div>
                 <Illustration index={index} ref={index === 0 ? drawing : null} />
               </div>
@@ -38,3 +38,4 @@ export function Hero({ children }: { children: ReactNode }) {
     </section>
   );
 }
+

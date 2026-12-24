@@ -148,9 +148,9 @@ function Routes({p,parts}:{p:number;parts:Pose[]}) {
   return <>
     {stream>0 && <g opacity={stream}>
       {parts.map(([,y],i)=><g key={i}>
-        <path d={`M51 270V${y}H549`} fill="none" strokeWidth="5"/>
+        <path d={`M51 270V${y}H549`} stroke="currentColor" fill="none" strokeWidth="5"/>
         <path d={`M51 270V${y}H549`} fill="none" stroke={fire} strokeWidth="8" strokeDasharray="12 38" className="packets" style={{animationDelay:i*.35+"s"}}/>
-        <path d={`M95 ${y-8}l10 8-10 8M499 ${y-8}l10 8-10 8`} fill="none" strokeWidth="4"/>
+        <path d={`M95 ${y-8}l10 8-10 8M499 ${y-8}l10 8-10 8`} stroke="currentColor" fill="none" strokeWidth="4"/>
         <g transform={`translate(549 ${y}) scale(${stream})`}>
           <circle r="27" fill={paper}/>
           <path d="M-12 0l8 9 16-18" fill="none" strokeWidth="5"/>
@@ -160,15 +160,15 @@ function Routes({p,parts}:{p:number;parts:Pose[]}) {
         <path d="M0-39L39 0 0 39-39 0Z" fill={fire}/>
         <path d="M-15 0H0V-12h12M0 0h12M0 0v12h12" fill="none" strokeWidth="4"/>
       </g>
-      <text x="300" y="64" textAnchor="middle">RabbitMQ queues</text>
-      <text x="51" y="487" textAnchor="middle" fontSize="18">Exchange</text>
-      <text x="549" y="487" textAnchor="middle" fontSize="18">Workers</text>
+      <text x="300" y="64" textAnchor="middle" className="diagram-label">RabbitMQ queues</text>
+      <text x="51" y="487" textAnchor="middle" fontSize="18" className="diagram-label">Exchange</text>
+      <text x="549" y="487" textAnchor="middle" fontSize="18" className="diagram-label">Workers</text>
     </g>}
     {release>0 && <g opacity={release}>
       {parts.slice(0,2).map(([x,y],i)=>{
         const d = `M${parts[2][0]} ${parts[2][1]}V266H${x}V${y}`;
         return <g key={i}>
-          <path d={d} fill="none" strokeWidth="6"/>
+          <path d={d} stroke="currentColor" fill="none" strokeWidth="6"/>
           <path d={d} fill="none" className="packets" stroke={fire} strokeWidth="8" strokeDasharray="14 36"/>
           <circle cx={x} cy="266" r="21" fill={fire}/>
           <path d={`M${x-10} 265l7 7 14-15`} fill="none" strokeWidth="5"/>
@@ -250,7 +250,7 @@ export function Illustration({index,ref}:{index:number;ref:Ref<MorphHandle>}) {
       {parts.map(([x,y],i)=>{
         const path = `M300 263V${(263+y)/2} L${x} ${y}`;
         return <g key={i}>
-          <path d={path} pathLength="1" strokeDasharray={`${network} 1`} strokeWidth="6" fill="none"/>
+          <path d={path} stroke="currentColor" pathLength="1" strokeDasharray={`${network} 1`} strokeWidth="6" fill="none"/>
           <path d={path} className="packets" stroke={fire} strokeWidth="8" strokeDasharray="14 36" fill="none" opacity={network**4}/>
         </g>;
       })}
@@ -265,3 +265,5 @@ export function Illustration({index,ref}:{index:number;ref:Ref<MorphHandle>}) {
     {parts.map((shape,i)=><Solid key={i} index={i} shape={shape} p={p}/>)}
   </svg>;
 }
+
+

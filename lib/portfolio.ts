@@ -6,12 +6,45 @@ import { TbTopologyStar3, TbApi, TbLayersIntersect, TbDatabase, TbGitBranch, TbS
 
 export const github = "https://github.com/akhil-anand";
 export const email = "akhilanand.ak01@gmail.com";
-export const projects = [
+export const categories = ["Frontend", "Backend", "Database Design", "DevOps & CI/CD", "System Design"] as const;
+export type Category = (typeof categories)[number];
+
+type Focus = {
+  tools: string;
+  description: string;
+  path?: string;
+  repo?: string;
+};
+
+export type Project = {
+  title: string;
+  repo: string;
+  description: string;
+  tools: string[];
+  demo?: { url: string; image: string; hint: string };
+  // true reuses the main project summary for that category.
+  areas: Partial<Record<Category, Focus | true>>;
+};
+
+export const projects: Project[] = [
   {
     title: "SplitTrip",
     repo: "SplitTrip-test",
     description: "Split group expenses and see who owes whom. Calculating each share in cents keeps the final balance exact.",
     tools: ["Next.js", "TypeScript"],
+    areas: {
+      "Frontend": true,
+      "DevOps & CI/CD": {
+        tools: "GitHub Actions",
+        description: "Checks the Next.js app on every push to main by installing locked dependencies, running lint and building the app.",
+        path: ".github/workflows/pages.yml",
+      },
+      "System Design": {
+        tools: "TypeScript · Shared logic",
+        description: "The Next.js app and browser demo share the same expense rules. Integer cents keep the totals consistent across both interfaces.",
+        path: "lib/split.ts",
+      },
+    },
     demo: {
       url: "https://akhil-anand.github.io/SplitTrip-test/",
       image: "/projects/splittrip.jpg",
@@ -23,6 +56,19 @@ export const projects = [
     repo: "Freelancer-Client-Portal-Test",
     description: "Give clients one place to review deliverables, approve milestones and leave feedback on a project.",
     tools: ["React", "Redux Toolkit"],
+    areas: {
+      "Frontend": true,
+      "DevOps & CI/CD": {
+        tools: "GitHub Actions · Pages",
+        description: "Tests project permissions before exporting the client portal and deploying the static site to GitHub Pages.",
+        path: ".github/workflows/deploy-pages.yml",
+      },
+      "System Design": {
+        tools: "React · Facade pattern",
+        description: "A facade gives the UI a single set of project actions and keeps Redux and browser storage details out of components.",
+        path: "features/portal/facade.ts",
+      },
+    },
     demo: {
       url: "https://akhil-anand.github.io/Freelancer-Client-Portal-Test/",
       image: "/projects/studio-desk.jpg",
@@ -30,30 +76,126 @@ export const projects = [
     },
   },
   {
+    title: "Movie Ticket Booking API",
+    repo: "Movie-Ticket-Booking-API",
+    description: "Schedule screenings, reserve seats and check in guests. When two customers request the same seat, only one booking succeeds.",
+    tools: ["NestJS", "Prisma", "PostgreSQL"],
+    areas: {
+      "Backend": {
+        tools: "NestJS · PostgreSQL · Row locks",
+        description: "A transaction locks seats in label order. If any seat is taken, the entire request rolls back so the group can choose again.",
+        path: "src/modules/repository.js",
+      },
+      "Database Design": {
+        tools: "Prisma · PostgreSQL · Composite keys",
+        description: "Each screening has its own seat inventory. A composite foreign key prevents a seat from being assigned to a booking for another screening.",
+        path: "prisma/schema.prisma",
+      },
+      "DevOps & CI/CD": {
+        tools: "GitHub Actions · Docker · GHCR",
+        description: "Runs booking tests against PostgreSQL and checks the container’s health before publishing the verified image to GitHub Container Registry.",
+        path: ".github/workflows/ci.yml",
+      },
+      "System Design": {
+        tools: "NestJS · Repository pattern · Dependency injection",
+        description: "The controller delegates to an injected service that validates requests and checks ticket ownership. The repository handles transactions and locking.",
+        path: "src/modules/service.js",
+      },
+    },
+  },
+  {
     title: "Authentication Service",
     repo: "Authentication-Service-ExpressJS",
     description: "Sign out on one device while keeping your other sessions active.",
     tools: ["Express", "Docker"],
+    areas: {
+      "Backend": {
+        tools: "Express · SQLite",
+        description: "Rotates refresh tokens within a transaction and lets users revoke one session without signing out on other devices.",
+        path: "src/modules/auth/auth.repository.js",
+      },
+      "Database Design": {
+        tools: "SQLite · Foreign keys",
+        description: "Users own sessions, and sessions own refresh tokens. Cascading deletes remove dependent records. An expiry index helps find stale sessions.",
+        path: "src/config/database.js",
+      },
+      "DevOps & CI/CD": {
+        tools: "GitHub Actions · CI",
+        description: "Checks documentation, linting, formatting, test coverage and dependencies when the authentication service changes.",
+        path: ".github/workflows/ci.yml",
+      },
+      "System Design": {
+        tools: "Express · Session management",
+        description: "Each device has its own session. Grouping refresh tokens by session keeps sign-out and token reuse handling scoped to that device.",
+        path: "src/modules/auth/auth.service.js",
+      },
+    },
   },
   {
     title: "Bookmark Manager",
     repo: "Bookmark-Manager-NestJS",
     description: "Organize bookmarks with searchable tags. A database constraint prevents duplicate tags on each link.",
     tools: ["NestJS", "SQLite"],
+    areas: {
+      "Backend": {
+        tools: "NestJS · SQLite",
+        description: "The bookmark repository handles persistence and tag lookups behind the service layer.",
+        path: "src/modules/bookmarks/bookmark.repository.ts",
+      },
+      "Database Design": {
+        tools: "SQLite · Many-to-many",
+        description: "A composite primary key prevents duplicate bookmark and tag pairs. A second index speeds up lookups starting with a tag.",
+        path: "src/config/database.ts",
+      },
+      "DevOps & CI/CD": {
+        tools: "Docker · GitHub Actions",
+        description: "Builds a container image for the bookmark API and publishes it through GitHub Actions.",
+        path: ".github/workflows/docker-publish.yml",
+      },
+    },
   },
   {
     title: "File Upload Service",
     repo: "File-Upload-NodeJs",
     description: "Streams uploads to private storage so memory use stays bounded as files grow.",
     tools: ["Node.js"],
+    areas: {
+      "Backend": {
+        tools: "Node.js · File storage",
+        description: "Streams uploads into private storage, computes SHA-256 digests and keeps file metadata separate from the contents.",
+        path: "src/modules/files/file.service.js",
+      },
+      "DevOps & CI/CD": {
+        tools: "Docker · GitHub Container Registry",
+        description: "Builds and tests the upload service image before publishing it to GitHub Container Registry.",
+        path: ".github/workflows/docker-publish.yml",
+      },
+    },
   },
   {
     title: "Recipe Book",
     repo: "recipe-book",
     description: "A recipe collection backed by a document database and an Express API.",
     tools: ["React", "Redux", "MongoDB"],
+    areas: {
+      "Frontend": {
+        tools: "React · Redux",
+        description: "The React interface uses Redux to manage the recipe collection and connects to a separate Express API.",
+      },
+      "Backend": {
+        tools: "Express · MongoDB",
+        description: "A separate Express service exposes the recipe collection to the React client.",
+        repo: "recipe-book-backend",
+      },
+      "Database Design": {
+        tools: "MongoDB · Mongoose",
+        description: "Each recipe document can embed a list of steps so the instructions travel with the recipe.",
+        path: "models/Recipe.js",
+        repo: "recipe-book-backend",
+      },
+    },
   },
-] as const;
+];
 
 type Technology = { name: string; icon?: IconType };
 
@@ -100,5 +242,3 @@ export const stack: [string, ...Technology[]][] = [
     { name: "On-premises deployments", icon: TbServer },
   ],
 ];
-
-
