@@ -108,3 +108,5 @@
   .pin header nav { gap: 10px; font-size: 13px; }
   .pin header [data-slot] { padding-inline: 10px; }
 }
+
+#stack:has(input:not(:checked)) li svg { display: none; }

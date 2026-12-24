@@ -114,7 +114,7 @@ function StackDetail({index,p,w,h,dy}:{index:number;p:number;w:number;h:number;d
       {index===2 && <ellipse rx={w*.37} ry={h*.33} fill={fire}/>}
     </g>}
     {stream>0 && <g opacity={stream} transform={`scale(${w/340} ${h/84})`}>
-      <text x="-146" y="7" fontSize="20">P{2-index}</text>
+      <text x="-146" y="7" fontSize="20">Q{3-index}</text>
       {rows(5).map(i=><g key={i} transform={`translate(${-82+49*i} 0)`}>
         <rect x="-18" y="-22" width="37" height="44" rx="5" fill={i===(4-index)?fire:paper}/>
         <path d="M-9 -7h18M-9 2h11" strokeWidth="3"/>
@@ -148,15 +148,21 @@ function Routes({p,parts}:{p:number;parts:Pose[]}) {
   return <>
     {stream>0 && <g opacity={stream}>
       {parts.map(([,y],i)=><g key={i}>
-        <path d={`M51 270V${y}H549V270`} fill="none" strokeWidth="5"/>
-        <path d={`M51 ${y}H549`} stroke={fire} strokeWidth="8" strokeDasharray="12 38" className="packets" style={{animationDelay:i*.35+"s"}}/>
+        <path d={`M51 270V${y}H549`} fill="none" strokeWidth="5"/>
+        <path d={`M51 270V${y}H549`} fill="none" stroke={fire} strokeWidth="8" strokeDasharray="12 38" className="packets" style={{animationDelay:i*.35+"s"}}/>
         <path d={`M95 ${y-8}l10 8-10 8M499 ${y-8}l10 8-10 8`} fill="none" strokeWidth="4"/>
+        <g transform={`translate(549 ${y}) scale(${stream})`}>
+          <circle r="27" fill={paper}/>
+          <path d="M-12 0l8 9 16-18" fill="none" strokeWidth="5"/>
+        </g>
       </g>)}
-      {[51,549].map(x=><g key={x} transform={`translate(${x} 270) scale(${stream})`}>
-        <circle r="34" fill={fire}/>
-        <path d="M-9-17L15 0-9 17z"/>
-      </g>)}
-      <text x="300" y="64" textAnchor="middle">Kafka topic</text>
+      <g transform={`translate(51 270) scale(${stream})`}>
+        <path d="M0-39L39 0 0 39-39 0Z" fill={fire}/>
+        <path d="M-15 0H0V-12h12M0 0h12M0 0v12h12" fill="none" strokeWidth="4"/>
+      </g>
+      <text x="300" y="64" textAnchor="middle">RabbitMQ queues</text>
+      <text x="51" y="487" textAnchor="middle" fontSize="18">Exchange</text>
+      <text x="549" y="487" textAnchor="middle" fontSize="18">Workers</text>
     </g>}
     {release>0 && <g opacity={release}>
       {parts.slice(0,2).map(([x,y],i)=>{
