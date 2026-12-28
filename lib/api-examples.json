@@ -1,0 +1,413 @@
+{
+  "Movie-Ticket-Booking-API": [
+    {
+      "method": "POST",
+      "url": "/bookings",
+      "request": {
+        "screeningId": "9fa10794-f123-42ac-81fa-103a882ea422",
+        "seats": [
+          "A1",
+          "A2"
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id": "28c4a621-71db-4a74-8b60-665f79772a20",
+        "screeningId": "9fa10794-f123-42ac-81fa-103a882ea422",
+        "customerId": null,
+        "labels": [
+          "A1",
+          "A2"
+        ],
+        "totalPaise": 50000,
+        "cancelledAt": null,
+        "checkedInAt": null,
+        "createdAt": "2026-04-16T10:30:00.000Z",
+        "seats": [
+          "A1",
+          "A2"
+        ],
+        "guestToken": "<guest-token>"
+      },
+      "path": "src/modules/repository.js",
+      "line": 73,
+      "code": "const rows =\n  await tx.$queryRaw`SELECT \"bookingId\" FROM \"Seat\" WHERE \"screeningId\"=${screeningId}::uuid AND label IN (${Prisma.join(seats)}) ORDER BY label FOR UPDATE`\nconst aggregate = Booking.reserve(\n  { screeningId, seats },\n  show.pricePaise,\n  rows,\n)"
+    },
+    {
+      "method": "GET",
+      "url": "/movies?q=Orbit",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id": "9fa10794-f123-42ac-81fa-103a882ea422",
+          "title": "Orbit",
+          "durationMinutes": 115,
+          "language": "English",
+          "synopsis": "A voyage home."
+        }
+      ],
+      "path": "src/modules/catalog.js",
+      "line": 7,
+      "code": "movies({ q, offset }) {\n  return this.db.movie.findMany({\n    where: { title: { contains: q, mode: 'insensitive' } },\n    orderBy: { id: 'asc' },\n    skip: offset,\n    take: 50,\n  })\n}"
+    }
+  ],
+  "Authentication-Service-ExpressJS": [
+    {
+      "method": "POST",
+      "url": "/auth/login",
+      "request": {
+        "email": "reader@example.com",
+        "password": "<sample-password>"
+      },
+      "status": 200,
+      "response": {
+        "accessToken": "<token>",
+        "tokenType": "Bearer",
+        "expiresIn": 900,
+        "sessionId": "9fa10794-f123-42ac-81fa-103a882ea422"
+      },
+      "path": "src/modules/auth/auth.service.js",
+      "line": 19,
+      "code": "async login({ email, password }) {\n  const user = repository.user(email)\n  if (!(await verifyPassword(password, user?.passwordHash)) || !user) throw unauthorized()\n  const now = clock()\n  const secret = refreshSecret()\n  const session = repository.start(user.id, digest(secret), now, now + env.SESSION_TTL_SECONDS)\n  const pair = await issue(session, secret, now)\n  events?.notifyLogin(Object.freeze({ userId: user.id, at: now }))\n  return pair\n},"
+    },
+    {
+      "method": "POST",
+      "url": "/auth/refresh",
+      "request": "X-Refresh: 1\nCookie: auth-refresh=<refresh-cookie>",
+      "status": 200,
+      "response": {
+        "accessToken": "<token>",
+        "tokenType": "Bearer",
+        "expiresIn": 900,
+        "sessionId": "9fa10794-f123-42ac-81fa-103a882ea422"
+      },
+      "path": "src/modules/auth/auth.service.js",
+      "line": 29,
+      "code": "async refresh(previous) {\n  if (!previous || !/^[A-Za-z0-9_-]{43}$/.test(previous)) throw unauthorized()\n  const now = clock()\n  const secret = refreshSecret()\n  const session = repository.rotate(digest(previous), digest(secret), now)\n  if (!session) throw unauthorized()\n  return issue(session, secret, now)\n},"
+    },
+    {
+      "method": "GET",
+      "url": "/auth/me",
+      "request": "Authorization: Bearer <token>",
+      "status": 200,
+      "response": {
+        "id": "9fa10794-f123-42ac-81fa-103a882ea422",
+        "email": "reader@example.com"
+      },
+      "path": "src/modules/auth/auth.controller.js",
+      "line": 43,
+      "code": "router.get('/me', (req, res) => {\n  const { userId, email } = res.locals.session\n  res.json({ id: userId, email })\n})"
+    }
+  ],
+  "Bookmark-Manager-NestJS": [
+    {
+      "method": "GET",
+      "url": "/tags?limit=10",
+      "request": "Authorization: Bearer <token>",
+      "status": 200,
+      "response": [
+        {
+          "name": "docs",
+          "count": 3
+        },
+        {
+          "name": "node",
+          "count": 1
+        }
+      ],
+      "path": "src/modules/bookmarks/bookmark.repository.ts",
+      "line": 103,
+      "code": "tags({ limit, offset }: Page) {\n  return this.db\n    .prepare(\n      `SELECT t.name, COUNT(*) AS count FROM tags t\n JOIN bookmark_tags bt ON bt.tag_id=t.id GROUP BY t.id ORDER BY t.name LIMIT ? OFFSET ?`,\n    )\n    .all(limit, offset)\n}"
+    },
+    {
+      "method": "GET",
+      "url": "/folders",
+      "request": "Authorization: Bearer <token>",
+      "status": 200,
+      "response": [
+        {
+          "kind": "folder",
+          "id": "9fa10794-f123-42ac-81fa-103a882ea422",
+          "name": "Reading",
+          "children": []
+        }
+      ],
+      "path": "src/modules/bookmarks/bookmark.repository.ts",
+      "line": 63,
+      "code": "tree() {\n  const roots: Folder[] = []\n  const nodes = new Map<string, Folder>()\n  const rows = this.db\n    .prepare(\n      `SELECT f.id,f.name,f.parentId,b.id AS item,b.title,b.url FROM folders f\n    LEFT JOIN folder_items i ON i.folder=f.id LEFT JOIN bookmarks b ON b.id=i.bookmark ORDER BY f.depth,f.rowid,b.rowid`,\n    )\n    .all()"
+    }
+  ],
+  "File-Upload-NodeJs": [
+    {
+      "method": "POST",
+      "url": "/files",
+      "request": "Authorization: Bearer <token>\nContent-Type: multipart/form-data\n\nfile: hello.txt (5 bytes)",
+      "status": 201,
+      "response": {
+        "id": "9fa10794-f123-42ac-81fa-103a882ea422",
+        "name": "hello.txt",
+        "size": 5,
+        "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+        "createdAt": "2026-04-16T10:30:00.000Z"
+      },
+      "path": "src/modules/files/file.controller.js",
+      "line": 15,
+      "code": "router.post('/', async (req, res) => {\n  const saved = await service.upload(req)\n  verify().catch((error) => req.log.error({ type: error.name }, 'Verification failed'))\n  res\n    .status(201)\n    .location('/files/' + saved.id)\n    .json(saved)\n})"
+    },
+    {
+      "method": "GET",
+      "url": "/files?limit=1",
+      "request": "Authorization: Bearer <token>",
+      "status": 200,
+      "response": [
+        {
+          "id": "9fa10794-f123-42ac-81fa-103a882ea422",
+          "name": "hello.txt",
+          "size": 5,
+          "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+          "createdAt": "2026-04-16T10:30:00.000Z"
+        }
+      ],
+      "path": "src/modules/files/file.controller.js",
+      "line": 23,
+      "code": "router.get('/', (req, res) => {\n  const query = page.safeParse(req.query)\n  if (!query.success) throw new HttpError(400, 'Invalid pagination')\n  res.json(service.list(query.data))\n})"
+    }
+  ],
+  "Quiz-Application-API": [
+    {
+      "method": "POST",
+      "url": "/quizzes/:id/attempts",
+      "request": {
+        "answers": [
+          {
+            "questionId": "28c4a621-71db-4a74-8b60-665f79772a20",
+            "optionIndex": 1
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id": "302a42f7-c0ce-4871-88fe-a75ca55859d4",
+        "quizId": "9fa10794-f123-42ac-81fa-103a882ea422",
+        "score": 1,
+        "maxScore": 1,
+        "correct": 1,
+        "questionCount": 1,
+        "submittedAt": "2026-04-16T10:30:00.000Z",
+        "percentage": 100
+      },
+      "path": "src/modules/quiz/quiz.service.js",
+      "line": 101,
+      "code": "submit(id, body) {\n  const { answers } = validate(attemptSchema, body)\n  const row = this.repo.execute(quizCommand(validate(idSchema, id), 'submit', answers))\n  return withPercentage(row)\n}"
+    },
+    {
+      "method": "GET",
+      "url": "/quizzes?page=1&limit=5",
+      "request": null,
+      "status": 200,
+      "response": {
+        "items": [],
+        "page": 1,
+        "limit": 5,
+        "total": 0,
+        "totalPages": 0
+      },
+      "path": "src/modules/quiz/quiz.repository.js",
+      "line": 4,
+      "code": "function paginate(db, table, quizId, { page, limit }) {\n  // Both table names and predicates are fixed by the repository.\n  const attempts = table === 'attempts'\n  const source = attempts ? 'attempts WHERE quizId=?' : 'quizzes WHERE closedAt IS NULL'\n  const params = attempts ? [quizId] : []\n  const { total } = db.prepare('SELECT COUNT(*) AS total FROM ' + source).get(...params)\n  const items = db\n    .prepare('SELECT * FROM ' + source + ' ORDER BY rowid DESC LIMIT ? OFFSET ?')\n    .all(...params, limit, (page - 1) * limit)\n  return { items, page, limit, total, totalPages: Math.ceil(total / limit) }\n}"
+    }
+  ],
+  "URL-Shortener-Test": [
+    {
+      "method": "POST",
+      "url": "/urls",
+      "request": {
+        "url": "https://example.org/docs",
+        "code": "guide"
+      },
+      "status": 201,
+      "response": {
+        "code": "guide",
+        "url": "https://example.org/docs",
+        "createdAt": "2026-04-16T10:30:00.000Z",
+        "shortUrl": "https://short.example/r/guide"
+      },
+      "path": "src/modules/url/url.controller.js",
+      "line": 3,
+      "code": "create(req, res) {\n  const link = service.create(res.locals.input)\n  const shortUrl = baseUrl + '/r/' + link.code\n  res.status(201).location(shortUrl).json({ ...link, shortUrl })\n},"
+    },
+    {
+      "method": "GET",
+      "url": "/urls/guide/analytics",
+      "request": null,
+      "status": 200,
+      "response": {
+        "code": "guide",
+        "url": "https://example.org/docs",
+        "createdAt": "2026-04-16T10:30:00.000Z",
+        "totalClicks": 2,
+        "lastClickedAt": "2026-04-16T10:30:00.000Z",
+        "daily": [
+          {
+            "day": "2026-04-16",
+            "clicks": 2
+          }
+        ]
+      },
+      "path": "src/modules/url/url.service.js",
+      "line": 44,
+      "code": "analytics(code) {\n  const { id, ...link } = find(code)\n  const rows = repository.history(id)\n  return {\n    ...link,\n    totalClicks: rows.reduce((sum, row) => sum + row.clicks, 0),\n    lastClickedAt: rows[0]?.lastClick ?? null,\n    daily: rows.map(({ day, clicks }) => ({ day, clicks })),\n  }\n},"
+    }
+  ],
+  "Expense-Tracker-API-CRUD-Swagger": [
+    {
+      "method": "GET",
+      "url": "/expenses/summary?category=food",
+      "request": null,
+      "status": 200,
+      "response": {
+        "count": 2,
+        "totalMinor": 12600,
+        "byCategory": [
+          {
+            "category": "food",
+            "count": 2,
+            "totalMinor": 12600
+          }
+        ]
+      },
+      "path": "src/modules/expense/expense.service.js",
+      "line": 37,
+      "code": "summary(filters) {\n  const byCategory = repository.totals(filters)\n  const count = byCategory.reduce((n, row) => n + row.count, 0)\n  const totalMinor = byCategory.reduce((n, row) => n + row.totalMinor, 0)\n  check(Number.isSafeInteger(totalMinor), 'Total exceeds safe integer range', 422)\n  return { count, totalMinor, byCategory }\n},"
+    },
+    {
+      "method": "DELETE",
+      "url": "/expenses/1",
+      "request": null,
+      "status": 204,
+      "response": null,
+      "path": "src/modules/expense/expense.controller.js",
+      "line": 19,
+      "code": "remove(req, res) {\n  service.remove(res.locals.id)\n  res.status(204).end()\n}"
+    }
+  ],
+  "Personal-Notes-API-NestJS": [
+    {
+      "method": "GET",
+      "url": "/notes/:id/history",
+      "request": "Authorization: Bearer <token>",
+      "status": 200,
+      "response": {
+        "version": 2,
+        "items": [
+          {
+            "version": 1,
+            "title": "Travel",
+            "content": "Book tickets"
+          }
+        ]
+      },
+      "path": "src/modules/notes/notes.service.ts",
+      "line": 26,
+      "code": "history(owner: number, id: string) {\n  const items = this.repo.history(owner, id)\n  return { version: items.length + 1, items }\n}"
+    },
+    {
+      "method": "POST",
+      "url": "/notes/:id/recover",
+      "request": "Authorization: Bearer <token>",
+      "status": 204,
+      "response": null,
+      "path": "src/modules/notes/notes.controller.ts",
+      "line": 38,
+      "code": "@Post(':id/recover')\n@HttpCode(204)\nrecover(@Session('owner') owner: number, @Param('id', ParseUUIDPipe) id: string) {\n  this.notes.recover(owner, id)\n}"
+    }
+  ],
+  "Weather-API-Proxy-Test": [
+    {
+      "method": "GET",
+      "url": "/weather?city=Hyderabad",
+      "request": null,
+      "status": 200,
+      "response": {
+        "location": {
+          "name": "Hyderabad",
+          "country": "India",
+          "latitude": 17.38,
+          "longitude": 78.47
+        },
+        "timeUtc": "2026-04-16T10:30",
+        "temperature": 32,
+        "temperatureUnit": "C",
+        "humidityPercent": 40,
+        "windSpeed": 9,
+        "windUnit": "km/h",
+        "weatherCode": 1,
+        "source": "https://open-meteo.com/"
+      },
+      "path": "src/modules/weather/weather.service.js",
+      "line": 6,
+      "code": "const cached = cache.get(key)\nif (cached) return { data: cached, status: 'HIT' }\nconst stale = cache.stale(key)\nif (pending.has(key))\n  return stale\n    ? { data: stale, status: 'STALE' }\n    : { data: await pending.get(key), status: 'SHARED' }"
+    },
+    {
+      "method": "GET",
+      "url": "/health",
+      "request": null,
+      "status": 200,
+      "response": {
+        "status": "ok"
+      },
+      "path": "src/app.js",
+      "line": 31,
+      "code": "app.get('/health', (req, res) => res.json({ status: 'ok' }))"
+    }
+  ],
+  "recipe-book-backend": [
+    {
+      "method": "POST",
+      "url": "/api/addRecipe",
+      "request": {
+        "recipeName": "Mint tea",
+        "steps": [
+          {
+            "stepName": "Brew",
+            "instructions": [
+              "Steep mint leaves for five minutes."
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "message": "Recipe added Successfully"
+      },
+      "path": "controllers/recipeController.js",
+      "line": 17,
+      "code": "router.post('/addRecipe', async (req, res) => {\n    const newRecipe = new Recipe({\n        recipeName: req.body.recipeName,\n        steps: req.body.steps\n    })\n    await newRecipe.save()\n            .then(() => res.status(200).json({message: 'Recipe added Successfully'}))\n            .catch((error) => {\n                console.log(error)\n                res.status(500).json({ error: 'An error occured while adding the recipe'})})\n})"
+    },
+    {
+      "method": "GET",
+      "url": "/api/allRecipes",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "_id": "67ab18aa8432ea700dcf167a",
+          "recipeName": "Mint tea",
+          "steps": [
+            {
+              "stepName": "Brew",
+              "instructions": [
+                "Steep mint leaves for five minutes."
+              ]
+            }
+          ],
+          "__v": 0
+        }
+      ],
+      "path": "controllers/recipeController.js",
+      "line": 6,
+      "code": "router.get('/allRecipes', async (req, res) => {\n    try {\n        const recipes = await Recipe.find();\n        console.log(recipes)\n        res.json(recipes);\n    } catch (error) {\n        res.status(500).json({error: 'Internal server error'});\n    }\n});"
+    }
+  ]
+}

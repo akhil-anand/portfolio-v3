@@ -3,15 +3,23 @@
 import Image from "next/image";
 import { Dialog } from "radix-ui";
 import { ArrowUpRight, Maximize2, X } from "lucide-react";
+import type { Project } from "@/lib/portfolio";
 
 type DemoProps = {
   title: string;
-  demo: { image: string; url: string; hint: string };
+  demo: NonNullable<Project["demo"]>;
+  compact?: boolean;
 };
 
-export function ProjectDemo({ title, demo }: DemoProps) {
+export function ProjectDemo({ title, demo, compact }: DemoProps) {
   return (
     <Dialog.Root>
+      {compact || !demo.image ? (
+        <Dialog.Trigger aria-label={`Try ${title} in an interactive preview`}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium hover:text-accent-ink">
+          <Maximize2 size={15} /> Try demo
+        </Dialog.Trigger>
+      ) : (
       <Dialog.Trigger
         aria-label={`Try ${title} in an interactive preview`}
         className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl bg-mint p-[6%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 md:rounded-3xl"
@@ -28,6 +36,7 @@ export function ProjectDemo({ title, demo }: DemoProps) {
           <Maximize2 size={15} /> Try demo
         </span>
       </Dialog.Trigger>
+      )}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm" />
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex h-[92dvh] w-[96vw] max-w-[1500px] -translate-1/2 flex-col overflow-hidden rounded-2xl bg-page shadow-2xl">

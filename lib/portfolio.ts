@@ -9,7 +9,16 @@ export const email = "akhilanand.ak01@gmail.com";
 export const categories = ["Frontend", "Backend", "Database Design", "DevOps & CI/CD", "System Design", "Design Patterns"] as const;
 export type Category = (typeof categories)[number];
 
+export type PipelineStage = "Install" | "Lint" | "Build" | "Test" | "Export" | "Pages" | "Docker" | "Health" | "GHCR" | "Audit";
+
 type Focus = {
+  schema?: {
+    name: string;
+    relation?: "1 → many" | "many → 1" | "0..1 → many";
+    fields: [key: "PK" | "FK" | "Unique" | "Embedded", columns: string][];
+  }[];
+  pipeline?: PipelineStage[];
+  flow?: [string, string, string];
   tools?: string;
   patterns?: Record<string, string>;
   description: string;
@@ -22,7 +31,7 @@ export type Project = {
   repo: string;
   description: string;
   tools: string[];
-  demo?: { url: string; image: string; hint: string };
+  demo?: { url: string; image?: string; hint: string };
   // true reuses the main project summary for that category.
   areas: Partial<Record<Category, Focus | true>>;
 };
@@ -38,10 +47,12 @@ export const projects: Project[] = [
       "DevOps & CI/CD": {
         tools: "GitHub Actions",
         description: "Checks the Next.js app on every push to main by installing locked dependencies, running lint and building the app.",
+        pipeline: ["Install", "Lint", "Build"],
         path: ".github/workflows/pages.yml",
       },
       "System Design": {
         tools: "TypeScript · Shared logic",
+        flow: ["App or demo", "Split rules", "Balances"],
         description: "The Next.js app and browser demo share the same expense rules. Integer cents keep the totals consistent across both interfaces.",
         path: "lib/split.ts",
       },
@@ -62,6 +73,7 @@ export const projects: Project[] = [
       "DevOps & CI/CD": {
         tools: "GitHub Actions · Pages",
         description: "Tests project permissions before exporting the client portal and deploying the static site to GitHub Pages.",
+        pipeline: ["Install", "Test", "Export", "Pages"],
         path: ".github/workflows/deploy-pages.yml",
       },
       "Design Patterns": {
@@ -70,6 +82,7 @@ export const projects: Project[] = [
       },
       "System Design": {
         tools: "React · Facade pattern",
+        flow: ["UI", "Facade", "Redux & storage"],
         description: "A facade gives the UI a single set of project actions and keeps Redux and browser storage details out of components.",
         path: "features/portal/facade.ts",
       },
@@ -78,6 +91,66 @@ export const projects: Project[] = [
       url: "https://akhil-anand.github.io/Freelancer-Client-Portal-Test/",
       image: "/projects/studio-desk.jpg",
       hint: "Open the Forma project and compare the milestone timeline with its deliverables.",
+    },
+  },
+  {
+    title: "Pantry Planner",
+    repo: "Pantry-Planner-Test",
+    description: "Find groceries nearing expiry and turn missing recipe ingredients into a shopping list.",
+    tools: ["Next.js", "TypeScript"],
+    areas: { Frontend: true },
+    demo: {
+      url: "https://akhil-anand.github.io/Pantry-Planner-Test/",
+      image: "/projects/pantry-planner.jpg",
+      hint: "Open Expiring soon, then check Recipes and add a missing ingredient to your shopping list.",
+    },
+  },
+  {
+    title: "Study Room Booker",
+    repo: "Study_Room_Booker_Test",
+    description: "Filter rooms by time and capacity, then review reservations in My bookings.",
+    tools: ["Next.js", "TypeScript"],
+    areas: { Frontend: true },
+    demo: {
+      url: "https://akhil-anand.github.io/Study_Room_Booker_Test/",
+      image: "/projects/study-room.jpg",
+      hint: "Use the sample account shown on screen to try a reservation. All bookings are simulated.",
+    },
+  },
+  {
+    title: "Digital Product Passports",
+    repo: "digital-passport-test",
+    description: "Explore a product’s origin, materials, care instructions and recycling options.",
+    tools: ["Next.js", "TypeScript"],
+    areas: { Frontend: true },
+    demo: {
+      url: "https://akhil-anand.github.io/digital-passport-test/",
+      image: "/projects/digital-passport.jpg",
+      hint: "Open the dashboard and inspect one of the read-only sample passports.",
+    },
+  },
+  {
+    title: "Public Issue Tracker",
+    repo: "Public-Issue-Tracker-Test",
+    description: "Browse neighborhood reports and follow local repairs from the initial report to resolution.",
+    tools: ["Next.js", "React"],
+    areas: { Frontend: true },
+    demo: {
+      url: "https://akhil-anand.github.io/Public-Issue-Tracker-Test/",
+      image: "/projects/issue-tracker.jpg",
+      hint: "Choose a neighborhood report to see its status and updates.",
+    },
+  },
+  {
+    title: "Repair & Warranty Passport",
+    repo: "repair-warranty-passport-test",
+    description: "Check warranty dates and shared repair history on a public product passport.",
+    tools: ["Next.js", "TypeScript"],
+    areas: { Frontend: true },
+    demo: {
+      url: "https://akhil-anand.github.io/repair-warranty-passport-test/",
+      image: "/projects/repair-passport.jpg",
+      hint: "Explore the sample Barista Express passport and check its warranty details.",
     },
   },
   {
@@ -93,12 +166,18 @@ export const projects: Project[] = [
       },
       "Database Design": {
         tools: "Prisma · PostgreSQL · Composite keys",
+        schema: [
+          { name: "Screening", fields: [["PK", "id"]] },
+          { name: "Booking", relation: "1 → many", fields: [["PK", "id"], ["FK", "screeningId"], ["Unique", "screeningId, id"]] },
+          { name: "Seat", relation: "0..1 → many", fields: [["PK", "screeningId, label"], ["FK", "screeningId"], ["FK", "screeningId, bookingId"]] },
+        ],
         description: "Each screening has its own seat inventory. A composite foreign key prevents a seat from being assigned to a booking for another screening.",
         path: "prisma/schema.prisma",
       },
       "DevOps & CI/CD": {
         tools: "GitHub Actions · Docker · GHCR",
         description: "Runs booking tests against PostgreSQL and checks the container’s health before publishing the verified image to GitHub Container Registry.",
+        pipeline: ["Lint", "Test", "Audit", "Docker", "GHCR"],
         path: ".github/workflows/ci.yml",
       },
       "Design Patterns": {
@@ -112,6 +191,7 @@ export const projects: Project[] = [
       },
       "System Design": {
         tools: "NestJS · Repository pattern · Dependency injection",
+        flow: ["Controller", "Service", "Repository"],
         description: "The controller delegates to an injected service that validates requests and checks ticket ownership. The repository handles transactions and locking.",
         path: "src/modules/service.js",
       },
@@ -137,16 +217,23 @@ export const projects: Project[] = [
       },
       "Database Design": {
         tools: "SQLite · Foreign keys",
+        schema: [
+          { name: "users", fields: [["PK", "id"], ["Unique", "email"]] },
+          { name: "sessions", relation: "1 → many", fields: [["PK", "id"], ["FK", "userId"]] },
+          { name: "refresh_tokens", relation: "1 → many", fields: [["PK", "digest"], ["FK", "sessionId"]] },
+        ],
         description: "Users own sessions, and sessions own refresh tokens. Cascading deletes remove dependent records. An expiry index helps find stale sessions.",
         path: "src/config/database.js",
       },
       "DevOps & CI/CD": {
         tools: "GitHub Actions · CI",
         description: "Checks documentation, linting, formatting, test coverage and dependencies when the authentication service changes.",
+        pipeline: ["Lint", "Test", "Audit", "Docker", "GHCR"],
         path: ".github/workflows/ci.yml",
       },
       "System Design": {
         tools: "Express · Session management",
+        flow: ["Device", "Session", "Refresh tokens"],
         description: "Each device has its own session. Grouping refresh tokens by session keeps sign-out and token reuse handling scoped to that device.",
         path: "src/modules/auth/auth.service.js",
       },
@@ -172,12 +259,18 @@ export const projects: Project[] = [
       },
       "Database Design": {
         tools: "SQLite · Many-to-many",
+        schema: [
+          { name: "bookmarks", fields: [["PK", "id"], ["Unique", "url"]] },
+          { name: "bookmark_tags", relation: "1 → many", fields: [["PK", "bookmark_id, tag_id"], ["FK", "bookmark_id"], ["FK", "tag_id"]] },
+          { name: "tags", relation: "many → 1", fields: [["PK", "id"], ["Unique", "name"]] },
+        ],
         description: "A composite primary key prevents duplicate bookmark and tag pairs. A second index speeds up lookups starting with a tag.",
         path: "src/config/database.ts",
       },
       "DevOps & CI/CD": {
         tools: "Docker · GitHub Actions",
         description: "Builds a container image for the bookmark API and publishes it through GitHub Actions.",
+        pipeline: ["Docker", "Health", "GHCR"],
         path: ".github/workflows/docker-publish.yml",
       },
     },
@@ -207,6 +300,7 @@ export const projects: Project[] = [
       "DevOps & CI/CD": {
         tools: "Docker · GitHub Container Registry",
         description: "Builds and tests the upload service image before publishing it to GitHub Container Registry.",
+        pipeline: ["Docker", "Health", "GHCR"],
         path: ".github/workflows/docker-publish.yml",
       },
     },
@@ -230,6 +324,11 @@ export const projects: Project[] = [
       },
       "Database Design": {
         tools: "SQLite · Composite keys",
+        schema: [
+          { name: "attempts", fields: [["PK", "id"], ["FK", "quizId"]] },
+          { name: "answers", relation: "1 → many", fields: [["PK", "attemptId, questionId"], ["FK", "attemptId"], ["FK", "questionId"]] },
+          { name: "questions", relation: "many → 1", fields: [["PK", "id"], ["FK", "quizId"]] },
+        ],
         description: "A composite key allows one answer per question in each attempt. Foreign keys connect answers to their questions and attempts.",
         path: "src/config/database.js",
       },
@@ -306,11 +405,13 @@ export const projects: Project[] = [
     repo: "recipe-book",
     description: "A recipe collection backed by a document database and an Express API.",
     tools: ["React", "Redux", "MongoDB"],
+    demo: {
+      url: "https://akhil-anand.github.io/recipe-book/",
+      image: "/projects/recipe-book.jpg",
+      hint: "Explore the Recipe Book homepage and open Collections to see how recipes are organized.",
+    },
     areas: {
-      "Frontend": {
-        tools: "React · Redux",
-        description: "The React interface uses Redux to manage the recipe collection and connects to a separate Express API.",
-      },
+      "Frontend": true,
       "Backend": {
         tools: "Express · MongoDB",
         description: "A separate Express service exposes the recipe collection to the React client.",
@@ -318,6 +419,7 @@ export const projects: Project[] = [
       },
       "Database Design": {
         tools: "MongoDB · Mongoose",
+        schema: [{ name: "Recipe", fields: [["Embedded", "steps[]"]] }],
         description: "Each recipe document can embed a list of steps so the instructions travel with the recipe.",
         path: "models/Recipe.js",
         repo: "recipe-book-backend",
