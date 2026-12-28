@@ -10,7 +10,8 @@ export const categories = ["Frontend", "Backend", "Database Design", "DevOps & C
 export type Category = (typeof categories)[number];
 
 type Focus = {
-  tools: string;
+  tools?: string;
+  patterns?: Record<string, string>;
   description: string;
   path?: string;
   repo?: string;
@@ -102,9 +103,13 @@ export const projects: Project[] = [
         path: ".github/workflows/ci.yml",
       },
       "Design Patterns": {
-        tools: "Command · State · Strategy",
-        description: "Separate access strategies verify guests and account holders. Once a ticket is cancelled or used, its state blocks both the cancellation and check-in commands.",
-        path: "src/modules/ticket.js",
+        description: "Ticket commands check the booking state before releasing seats. A repeated booking request can return the original reservation, and the inbox prevents duplicate receipts.",
+        patterns: {
+          "Command · State · Aggregate": "src/modules/ticket.js",
+          "Strategy": "src/modules/service.js",
+          "Unit of Work · Idempotency · Transactional outbox · Inbox": "src/modules/booking-events.js",
+          "Checkout saga": "src/modules/checkout-saga.js",
+        },
       },
       "System Design": {
         tools: "NestJS · Repository pattern · Dependency injection",
@@ -119,6 +124,13 @@ export const projects: Project[] = [
     description: "Sign out on one device while keeping your other sessions active.",
     tools: ["Express", "Docker"],
     areas: {
+      "Design Patterns": {
+        description: "Authentication checks run in sequence. Login and global logout notify audit and event listeners independently.",
+        patterns: {
+          "Chain of Responsibility": "src/modules/auth/auth.service.js",
+          "Observer · Bridge": "src/modules/auth/notifications.js",
+        },
+      },
       "Backend": {
         tools: "Express · SQLite",
         description: "Rotates refresh tokens within a transaction and lets users revoke one session without signing out on other devices.",
@@ -148,9 +160,11 @@ export const projects: Project[] = [
     tools: ["NestJS", "SQLite"],
     areas: {
       "Design Patterns": {
-        tools: "Repository · Dependency injection",
-        description: "NestJS injects a bookmark repository into the service. The service validates input while the repository handles SQLite queries and tag lookups.",
-        path: "src/modules/bookmarks/bookmark.service.ts",
+        description: "NestJS injects a repository that combines search filters and builds a tree of folders and bookmarks.",
+        patterns: {
+          "Dependency injection": "src/modules/bookmarks/bookmark.service.ts",
+          "Repository · Specification · Composite": "src/modules/bookmarks/bookmark.repository.ts",
+        },
       },
       "Backend": {
         tools: "NestJS · SQLite",
@@ -176,9 +190,15 @@ export const projects: Project[] = [
     tools: ["Node.js"],
     areas: {
       "Design Patterns": {
-        tools: "Facade · Dependency injection",
-        description: "The upload service accepts a storage facade that coordinates file streams, metadata and cleanup. Tests can simulate storage failures without writing to disk.",
-        path: "src/modules/files/file.storage.js",
+        description: "Storage adapters support local and remote files. Downloads can add gzip compression, and a queue tracks verification failures for retry.",
+        patterns: {
+          "Facade · Dependency injection": "src/modules/files/file.service.js",
+          "Ports and adapters": "src/modules/files/file.application.js",
+          "Local storage adapter": "src/modules/files/file.storage.js",
+          "Remote storage adapters": "src/modules/files/remote.js",
+          "Decorator · Work queue": "src/modules/files/processing.js",
+          "Retry · Dead letter queue": "src/modules/files/file.repository.js",
+        },
       },
       "Backend": {
         tools: "Node.js · File storage",
@@ -199,9 +219,10 @@ export const projects: Project[] = [
     tools: ["NestJS", "SQLite"],
     areas: {
       "Design Patterns": {
-        tools: "Command · State",
-        description: "Each command checks the quiz state when it runs. A closed quiz rejects new submissions and keeps its original closing time if an admin closes it again.",
-        path: "src/modules/quiz/quiz.service.js",
+        description: "Commands check whether a quiz is open before accepting answers. Each quiz selects a scoring strategy, and a feature flag controls cloning.",
+        patterns: {
+          "Command · State · Strategy · Prototype · Feature flag": "src/modules/quiz/quiz.service.js",
+        },
       },
       "Backend": {
         tools: "NestJS · Transactions",
@@ -222,14 +243,62 @@ export const projects: Project[] = [
     tools: ["Express", "SQLite"],
     areas: {
       "Design Patterns": {
-        tools: "Strategy · Dependency injection",
-        description: "A custom alias must match the user's request exactly. Generated codes can retry collisions up to five total attempts using an injected code generator.",
-        path: "src/modules/url/url.service.js",
+        description: "Generated codes retry collisions while custom aliases must match exactly. A redirect proxy checks access even on cache hits.",
+        patterns: {
+          "Strategy · Dependency injection · Caching and protection proxy": "src/modules/url/url.service.js",
+        },
       },
       "Backend": {
         tools: "Express · SQLite",
         description: "A single insert claims a short code. Redirects update daily click counts and the most recent visit for each link.",
         path: "src/modules/url/url.repository.js",
+      },
+    },
+  },
+  {
+    title: "Expense Tracker API",
+    repo: "Expense-Tracker-API-CRUD-Swagger",
+    description: "Record expenses and compare totals across categories and date ranges.",
+    tools: ["Express", "SQLite"],
+    areas: {
+      Backend: { description: "Record expenses and compare totals across categories and date ranges.", path: "src/modules/expense/expense.service.js" },
+      "Design Patterns": {
+        description: "Commands record expenses while queries build reports from reusable category, date and amount filters.",
+        patterns: {
+          "CQRS": "src/modules/expense/expense.service.js",
+          "Builder · Specification · Repository": "src/modules/expense/expense.repository.js",
+        },
+      },
+    },
+  },
+  {
+    title: "Personal Notes API",
+    repo: "Personal-Notes-API-NestJS",
+    description: "Restore earlier note versions and recover deleted notes from the trash.",
+    tools: ["NestJS", "SQLite"],
+    areas: {
+      Backend: { description: "Restore earlier note versions and recover deleted notes from the trash.", path: "src/modules/notes/notes.service.ts" },
+      "Design Patterns": {
+        description: "Edits save snapshots and can reject stale versions. Deleted notes keep their history until the owner purges them.",
+        patterns: {
+          "Memento · Optimistic locking · Soft delete": "src/modules/notes/notes.repository.ts",
+        },
+      },
+    },
+  },
+  {
+    title: "Weather API Proxy",
+    repo: "Weather-API-Proxy-Test",
+    description: "Cache forecasts by location and units to reduce calls to weather providers.",
+    tools: ["Express", "Node.js"],
+    areas: {
+      Backend: { description: "Cache forecasts by location and units to reduce calls to weather providers.", path: "src/modules/weather/weather.service.js" },
+      "Design Patterns": {
+        description: "Concurrent requests share one forecast refresh. The proxy can serve stale data during a refresh and limits calls to failing providers.",
+        patterns: {
+          "Cache-aside · Request coalescing · Stale-while-revalidate": "src/modules/weather/weather.service.js",
+          "Bulkhead · Circuit breaker · Retry with backoff": "src/modules/weather/resilience.js",
+        },
       },
     },
   },

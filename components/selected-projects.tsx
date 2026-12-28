@@ -30,7 +30,7 @@ function SourceLink({ title, repo, path, label = "Source" }: {
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 py-2 text-sm font-medium"
     >
-      <Code2 size={17} /> {label} <ArrowUpRight size={15} />
+      <Code2 size={17} className="shrink-0" /> {label} <ArrowUpRight size={15} className="shrink-0" />
     </a>
   );
 }
@@ -66,18 +66,28 @@ function ProjectRow({ project, filter }: { project: Project; filter: Filter }) {
   const detail = area === true ? undefined : area;
 
   return (
-    <article className="grid items-center gap-3 border-t py-7 md:grid-cols-[30%_1fr_auto] md:gap-6">
+    <article className={`grid items-center gap-3 border-t py-7 md:gap-6 ${detail?.patterns ? "md:grid-cols-[24%_1fr_32%]" : "md:grid-cols-[30%_1fr_auto]"}`}>
       <div>
         <h3 className="text-2xl">{project.title}</h3>
         <p className="mt-2 text-sm">{detail?.tools ?? project.tools.join(" · ")}</p>
       </div>
       <p className="max-w-lg text-muted">{detail?.description ?? project.description}</p>
-      <SourceLink
-        title={project.title}
-        repo={detail?.repo ?? project.repo}
-        path={detail?.path}
-        label={detail?.path && filter !== "All" ? fileLabels[filter] : "Source"}
-      />
+      {detail?.patterns ? (
+        <ul>
+          {Object.entries(detail.patterns).map(([label, path]) => (
+            <li key={path}>
+              <SourceLink title={project.title} repo={project.repo} path={path} label={label} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <SourceLink
+          title={project.title}
+          repo={detail?.repo ?? project.repo}
+          path={detail?.path}
+          label={detail?.path && filter !== "All" ? fileLabels[filter] : "Source"}
+        />
+      )}
     </article>
   );
 }
