@@ -65,9 +65,8 @@ export const projects: Project[] = [
         path: ".github/workflows/deploy-pages.yml",
       },
       "Design Patterns": {
-        tools: "Facade",
         description: "Components call one set of project actions to review files, approve milestones and leave feedback. The facade coordinates Redux and browser storage.",
-        path: "features/portal/facade.ts",
+        patterns: { Facade: "features/portal/facade.ts" },
       },
       "System Design": {
         tools: "React · Facade pattern",

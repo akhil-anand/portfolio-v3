@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Code2 } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Code2 } from "lucide-react";
 import { categories, github, projects, type Category, type Project } from "@/lib/portfolio";
 import { ProjectDemo } from "./project-demo";
 
@@ -65,29 +65,50 @@ function ProjectRow({ project, filter }: { project: Project; filter: Filter }) {
   const area = filter === "All" ? undefined : project.areas[filter];
   const detail = area === true ? undefined : area;
 
+  if (detail?.patterns) {
+    const links = Object.entries(detail.patterns);
+    const names = links.flatMap(([label]) => label.split(" · "));
+    return (
+      <details name="project-patterns" className="group border-t last:border-b open:bg-surface/50">
+        <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-3 py-3 hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent-ink md:grid-cols-[28%_1fr_auto] [&::-webkit-details-marker]:hidden">
+          <span className="font-semibold tracking-tight">{project.title}</span>
+          <span className="col-start-1 row-start-2 text-sm text-muted md:col-start-2 md:row-start-1">
+            {names.slice(0, 3).join(" · ")}
+            {names.length > 3 && (
+              <span className="ml-2 rounded-full bg-lilac px-2 py-0.5 text-xs font-medium text-ink">
+                +{names.length - 3}
+              </span>
+            )}
+          </span>
+          <ChevronDown size={18} className="row-span-2 text-accent-ink motion-safe:transition-transform group-open:rotate-180 md:row-span-1" />
+        </summary>
+        <div className="grid gap-3 px-3 pb-4 pt-1 md:grid-cols-[40%_1fr] md:gap-8">
+          <p className="text-sm leading-relaxed text-muted">{detail.description}</p>
+          <ul className="flex flex-wrap gap-x-5">
+            {links.map(([label, path]) => (
+              <li key={path}>
+                <SourceLink title={project.title} repo={project.repo} path={path} label={label} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    );
+  }
+
   return (
-    <article className={`grid items-center gap-3 border-t py-7 md:gap-6 ${detail?.patterns ? "md:grid-cols-[24%_1fr_32%]" : "md:grid-cols-[30%_1fr_auto]"}`}>
+    <article className="grid items-center gap-3 border-t py-7 md:grid-cols-[30%_1fr_auto] md:gap-6">
       <div>
         <h3 className="text-2xl">{project.title}</h3>
         <p className="mt-2 text-sm">{detail?.tools ?? project.tools.join(" · ")}</p>
       </div>
       <p className="max-w-lg text-muted">{detail?.description ?? project.description}</p>
-      {detail?.patterns ? (
-        <ul>
-          {Object.entries(detail.patterns).map(([label, path]) => (
-            <li key={path}>
-              <SourceLink title={project.title} repo={project.repo} path={path} label={label} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <SourceLink
-          title={project.title}
-          repo={detail?.repo ?? project.repo}
-          path={detail?.path}
-          label={detail?.path && filter !== "All" ? fileLabels[filter] : "Source"}
-        />
-      )}
+      <SourceLink
+        title={project.title}
+        repo={detail?.repo ?? project.repo}
+        path={detail?.path}
+        label={detail?.path && filter !== "All" ? fileLabels[filter] : "Source"}
+      />
     </article>
   );
 }
