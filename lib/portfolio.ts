@@ -1,5 +1,5 @@
-﻿import type { IconType } from "react-icons";
-import { SiReact, SiAngular, SiNextdotjs, SiTypescript, SiJavascript, SiRedux, SiTailwindcss, SiShadcnui, SiAnimedotjs, SiNodedotjs, SiExpress, SiNestjs, SiMongodb, SiPostgresql, SiElasticsearch, SiSqlite, SiMongoose, SiRabbitmq, SiGithubactions, SiDocker } from "react-icons/si";
+import type { IconType } from "react-icons";
+import { SiReact, SiAngular, SiNextdotjs, SiTypescript, SiJavascript, SiRedux, SiTailwindcss, SiShadcnui, SiMui, SiAnimedotjs, SiNodedotjs, SiExpress, SiNestjs, SiMongodb, SiPostgresql, SiElasticsearch, SiSqlite, SiMongoose, SiRabbitmq, SiGithubactions, SiDocker, SiBootstrap } from "react-icons/si";
 import { FaAws } from "react-icons/fa";
 import { DiMsqlServer } from "react-icons/di";
 import { TbTopologyStar3, TbApi, TbLayersIntersect, TbDatabase, TbGitBranch, TbServer } from "react-icons/tb";
@@ -454,7 +454,9 @@ export const stack: [string, ...Technology[]][] = [
     { name: "Redux", icon: SiRedux, color: colors.purple, rating: 5 },
     { name: "Tailwind CSS", icon: SiTailwindcss, color: colors.cyan, rating: 5 },
     { name: "shadcn/ui", icon: SiShadcnui, color: colors.ink, rating: 5 },
-    { name: "Anime.js", icon: SiAnimedotjs, color: colors.red, rating: 5 },
+    { name: "Material UI", icon: SiMui, color: colors.blue, rating: 5 },
+    { name: "Bootstrap", icon: SiBootstrap, color: colors.purple, rating: 4 },
+    // { name: "Anime.js", icon: SiAnimedotjs, color: colors.red, rating: 5 },
   ],
   ["Backend",
     { name: "Node.js", icon: SiNodedotjs, color: colors.green, rating: 4 },

@@ -343,7 +343,7 @@ export function SelectedProjects() {
 
   return (
     <section id="work" className="border-t py-16">
-      <h2 className="mb-7">Selected work <sup>{String(visible.length).padStart(2, "0")}</sup></h2>
+      <h2 className="mb-7">Featured projects <sup>{String(visible.length).padStart(2, "0")}</sup></h2>
       <div role="group" aria-label="Filter projects" className="mb-10 flex flex-wrap gap-2">
         {filters.map(option => (
           <button

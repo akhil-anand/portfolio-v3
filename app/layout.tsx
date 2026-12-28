@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Akhil Anand | Full-stack developer",
-  description: "Selected projects, tools and engineering decisions by Akhil Anand.",
+  description: "Featured projects, tools and engineering decisions by Akhil Anand.",
 };
 
 // Apply the saved scheme before the first paint, including on GitHub Pages.
