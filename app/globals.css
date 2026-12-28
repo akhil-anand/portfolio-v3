@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @theme {
   --color-orange-600: #fa500c;
@@ -27,6 +27,29 @@
 }
 .label { font: 500 13px monospace; text-transform: uppercase; letter-spacing: .09em; }
 
+
+[data-stack="Frontend"] {
+  --dots: light-dark(#0284ad, #45cdf1), light-dark(#345ac9, #829fff);
+}
+[data-stack="Backend"] {
+  --dots: light-dark(#108761, #55d6a4), light-dark(#087688, #40c4d1);
+}
+[data-stack="Event messaging"] {
+  --dots: light-dark(#c1730a, #fbc05f), light-dark(#c3541a, #fb9057);
+}
+[data-stack="Data & search"] {
+  --dots: light-dark(#6653c4, #a89aff), light-dark(#9846ad, #d090ec);
+}
+[data-stack="DevOps"] {
+  --dots: light-dark(#c45348, #ff9683), light-dark(#b43968, #f483ab);
+}
+.skill-dot {
+  background-color: light-dark(#d7d7d3, #454548);
+}
+.skill-dot[data-filled="true"] {
+  background-image: linear-gradient(to right, var(--dots));
+  background-size: 700% 100%;
+}
 
 .enhanced .pin {
   position: sticky; top: 0; height: 100svh;
@@ -121,6 +144,3 @@
   .pin header nav { gap: 8px; font-size: 13px; }
   .pin header [data-slot] { padding-inline: 10px; }
 }
-
-#stack:has(input:not(:checked)) li svg { display: none; }
-
