@@ -13,6 +13,7 @@ const fileLabels: Record<Category, string> = {
   "Database Design": "View schema",
   "DevOps & CI/CD": "View workflow",
   "System Design": "View design code",
+  "Design Patterns": "View pattern",
 };
 
 function SourceLink({ title, repo, path, label = "Source" }: {

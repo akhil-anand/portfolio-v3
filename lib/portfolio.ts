@@ -6,7 +6,7 @@ import { TbTopologyStar3, TbApi, TbLayersIntersect, TbDatabase, TbGitBranch, TbS
 
 export const github = "https://github.com/akhil-anand";
 export const email = "akhilanand.ak01@gmail.com";
-export const categories = ["Frontend", "Backend", "Database Design", "DevOps & CI/CD", "System Design"] as const;
+export const categories = ["Frontend", "Backend", "Database Design", "DevOps & CI/CD", "System Design", "Design Patterns"] as const;
 export type Category = (typeof categories)[number];
 
 type Focus = {
@@ -63,6 +63,11 @@ export const projects: Project[] = [
         description: "Tests project permissions before exporting the client portal and deploying the static site to GitHub Pages.",
         path: ".github/workflows/deploy-pages.yml",
       },
+      "Design Patterns": {
+        tools: "Facade",
+        description: "Components call one set of project actions to review files, approve milestones and leave feedback. The facade coordinates Redux and browser storage.",
+        path: "features/portal/facade.ts",
+      },
       "System Design": {
         tools: "React · Facade pattern",
         description: "A facade gives the UI a single set of project actions and keeps Redux and browser storage details out of components.",
@@ -95,6 +100,11 @@ export const projects: Project[] = [
         tools: "GitHub Actions · Docker · GHCR",
         description: "Runs booking tests against PostgreSQL and checks the container’s health before publishing the verified image to GitHub Container Registry.",
         path: ".github/workflows/ci.yml",
+      },
+      "Design Patterns": {
+        tools: "Command · State · Strategy",
+        description: "Separate access strategies verify guests and account holders. Once a ticket is cancelled or used, its state blocks both the cancellation and check-in commands.",
+        path: "src/modules/ticket.js",
       },
       "System Design": {
         tools: "NestJS · Repository pattern · Dependency injection",
@@ -137,6 +147,11 @@ export const projects: Project[] = [
     description: "Organize bookmarks with searchable tags. A database constraint prevents duplicate tags on each link.",
     tools: ["NestJS", "SQLite"],
     areas: {
+      "Design Patterns": {
+        tools: "Repository · Dependency injection",
+        description: "NestJS injects a bookmark repository into the service. The service validates input while the repository handles SQLite queries and tag lookups.",
+        path: "src/modules/bookmarks/bookmark.service.ts",
+      },
       "Backend": {
         tools: "NestJS · SQLite",
         description: "The bookmark repository handles persistence and tag lookups behind the service layer.",
@@ -160,15 +175,61 @@ export const projects: Project[] = [
     description: "Streams uploads to private storage so memory use stays bounded as files grow.",
     tools: ["Node.js"],
     areas: {
+      "Design Patterns": {
+        tools: "Facade · Dependency injection",
+        description: "The upload service accepts a storage facade that coordinates file streams, metadata and cleanup. Tests can simulate storage failures without writing to disk.",
+        path: "src/modules/files/file.storage.js",
+      },
       "Backend": {
         tools: "Node.js · File storage",
         description: "Streams uploads into private storage, computes SHA-256 digests and keeps file metadata separate from the contents.",
-        path: "src/modules/files/file.service.js",
+        path: "src/modules/files/file.storage.js",
       },
       "DevOps & CI/CD": {
         tools: "Docker · GitHub Container Registry",
         description: "Builds and tests the upload service image before publishing it to GitHub Container Registry.",
         path: ".github/workflows/docker-publish.yml",
+      },
+    },
+  },
+  {
+    title: "Quiz API",
+    repo: "Quiz-Application-API",
+    description: "Create weighted quizzes, score submissions and keep past results available after a quiz closes.",
+    tools: ["NestJS", "SQLite"],
+    areas: {
+      "Design Patterns": {
+        tools: "Command · State",
+        description: "Each command checks the quiz state when it runs. A closed quiz rejects new submissions and keeps its original closing time if an admin closes it again.",
+        path: "src/modules/quiz/quiz.service.js",
+      },
+      "Backend": {
+        tools: "NestJS · Transactions",
+        description: "The repository runs each submission in a transaction so the score and individual answers are saved together.",
+        path: "src/modules/quiz/quiz.repository.js",
+      },
+      "Database Design": {
+        tools: "SQLite · Composite keys",
+        description: "A composite key allows one answer per question in each attempt. Foreign keys connect answers to their questions and attempts.",
+        path: "src/config/database.js",
+      },
+    },
+  },
+  {
+    title: "URL Shortener",
+    repo: "URL-Shortener-Test",
+    description: "Create short links with custom aliases or generated codes and track clicks by day.",
+    tools: ["Express", "SQLite"],
+    areas: {
+      "Design Patterns": {
+        tools: "Strategy · Dependency injection",
+        description: "A custom alias must match the user's request exactly. Generated codes can retry collisions up to five total attempts using an injected code generator.",
+        path: "src/modules/url/url.service.js",
+      },
+      "Backend": {
+        tools: "Express · SQLite",
+        description: "A single insert claims a short code. Redirects update daily click counts and the most recent visit for each link.",
+        path: "src/modules/url/url.repository.js",
       },
     },
   },
@@ -233,6 +294,10 @@ export const stack: [string, ...Technology[]][] = [
   ["Design patterns",
     { name: "Facade", icon: TbLayersIntersect },
     { name: "Repository", icon: TbDatabase },
+    { name: "Strategy", icon: TbGitBranch },
+    { name: "Command", icon: TbApi },
+    { name: "State", icon: TbTopologyStar3 },
+    { name: "Dependency injection", icon: TbLayersIntersect },
   ],
   ["DevOps",
     { name: "CI/CD", icon: TbGitBranch },
