@@ -3,6 +3,7 @@ import { Hero } from "@/components/hero/hero";
 import { SelectedProjects } from "@/components/selected-projects";
 import { TechStack } from "@/components/tech-stack";
 import { Contact } from "@/components/contact";
+import { Impact } from "@/components/impact";
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       <Hero>
         <Header />
       </Hero>
+      <Impact />
       <SelectedProjects />
       <TechStack />
       <Contact />

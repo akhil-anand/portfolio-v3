@@ -144,3 +144,13 @@
   .pin header nav { gap: 8px; font-size: 13px; }
   .pin header [data-slot] { padding-inline: 10px; }
 }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-intro {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
