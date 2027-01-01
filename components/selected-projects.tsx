@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, Box, ChevronDown, Code2, Container, Database,
-  Download, FileCheck, FlaskConical, GitBranch, Globe, PackageOpen, ShieldCheck, UploadCloud,
+  Download, FileCheck, FlaskConical, GitBranch, Globe, PackageOpen, RotateCw, ShieldCheck, UploadCloud,
 } from "lucide-react";
 import { categories, github, projects, type Category, type PipelineStage, type Project } from "@/lib/portfolio";
 
 import { ProjectDemo } from "./project-demo";
-import { BackendExplorer } from "./backend-explorer";
+import { BackendExplorer, Scenario } from "./backend-explorer";
 
 const stageIcons = {
   Install: Download, Lint: FileCheck, Build: Box, Test: FlaskConical,
@@ -150,8 +150,8 @@ function ProjectCarousel({ items }: { items: Project[] }) {
 
 function ProjectDirectory({ items, frontend = false }: { items: Project[]; frontend?: boolean }) {
   return (
-    <ul className="grid gap-x-8 md:grid-cols-2">
-      {items.map(({ title, repo, tools, description, demo }) => (
+    <ul className="grid items-start gap-x-8 md:grid-cols-2">
+      {items.map(({ title, repo, tools, description, demo, areas }) => (
         <li key={repo} className="flex flex-wrap items-center justify-between gap-x-3 border-t py-2">
           <div className="min-w-40 flex-1">
             <h3 className="text-base tracking-tight">{title}</h3>
@@ -161,6 +161,12 @@ function ProjectDirectory({ items, frontend = false }: { items: Project[]; front
             {demo && <ProjectDemo title={title} demo={demo} compact />}
             <SourceLink title={title} repo={repo} />
           </div>
+          {areas.Backend && areas.Backend !== true && areas.Backend.walkthrough && (
+            <details name="backend-demo" className="w-full pb-2">
+              <summary className="cursor-pointer py-2 text-sm font-medium text-accent-ink">Try demo</summary>
+              <Scenario demo={areas.Backend.walkthrough} />
+            </details>
+          )}
           {frontend && <p className="mt-1 mb-2 w-full text-sm text-muted">{description}</p>}
         </li>
       ))}
@@ -168,35 +174,80 @@ function ProjectDirectory({ items, frontend = false }: { items: Project[]; front
   );
 }
 
+function WorkflowGrid({ items }: { items: Project[] }) {
+  const [replay, setReplay] = useState(0);
+  const groups = new Map<string, {
+    stages: PipelineStage[];
+    sources: { title: string; repo: string; path: string }[];
+  }>();
+  for (const project of items) {
+    const detail = project.areas["DevOps & CI/CD"];
+    if (!detail || detail === true || !detail.pipeline || !detail.path) continue;
+    const key = detail.pipeline.join("/");
+    const group = groups.get(key) ?? { stages: detail.pipeline, sources: [] };
+    group.sources.push({ title: project.title, repo: detail.repo ?? project.repo, path: detail.path });
+    groups.set(key, group);
+  }
+
+  return (
+    <section aria-label="GitHub Actions workflows">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <GitBranch size={18} /> {groups.size} workflows across {items.length} projects
+        </p>
+        <button type="button" onClick={() => setReplay(n => n + 1)}
+          className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium hover:bg-surface motion-reduce:hidden">
+          <RotateCw size={15} /> Replay flows
+        </button>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        {Array.from(groups, ([key, { stages, sources }]) => {
+          const [title, summary] = workflowCopy[key] ?? [stages.join(" → "), "GitHub Actions workflow"];
+          return (
+            <article key={key} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-page text-ink">
+              <div className="px-4 pt-5 sm:px-6">
+                <h3 className="text-2xl">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{summary}</p>
+              </div>
+              <ol key={replay} aria-label={title} className="workflow-flow mx-2 my-5 flex rounded-xl bg-surface/60 py-5 sm:mx-6">
+                {stages.map((stage, i) => {
+                  const Icon = stageIcons[stage];
+                  return (
+                    <li key={stage} style={{ animationDelay: i * 650 + "ms" }}
+                      className="relative flex flex-1 flex-col items-center gap-2 text-xs font-medium text-muted sm:text-sm">
+                      <span className="relative z-10 grid size-10 place-items-center rounded-full border bg-page text-ink">
+                        <Icon size={19} aria-hidden="true" />
+                      </span>
+                      {stage}
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="mt-auto border-t px-4 py-3 sm:px-6">
+                <p className="text-xs font-medium text-muted">View workflow on GitHub</p>
+                <div className="flex flex-wrap gap-x-5">
+                  {sources.map(source => <SourceLink key={source.repo} {...source} label={source.title} />)}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+const workflowCopy: Record<string, [string, string]> = {
+  "Install/Lint/Build": ["Next.js build checks", "Install locked dependencies, lint the app and verify the production build."],
+  "Install/Test/Export/Pages": ["GitHub Pages deployment", "Test project permissions, export the static site and deploy it to GitHub Pages."],
+  "Lint/Test/Audit/Docker/GHCR": ["API checks and release", "Run tests and dependency audits before building and publishing the container image."],
+  "Docker/Health/GHCR": ["Container publishing", "Build the Docker image and check its health before pushing it to GitHub Container Registry."],
+};
+
 function ProjectRow({ project, filter }: { project: Project; filter: Filter }) {
   const area = filter === "All" ? undefined : project.areas[filter];
   const detail = area === true ? undefined : area;
 
-  if (filter === "DevOps & CI/CD" && detail?.pipeline) {
-    return (
-      <article className="grid items-center gap-4 border-t py-5 last:border-b lg:grid-cols-[30%_1fr_auto]">
-        <div>
-          <h3 className="text-xl">{project.title}</h3>
-          <p className="mt-1 text-xs text-muted">{detail.tools}</p>
-        </div>
-        <ol aria-label={`${project.title} pipeline`} className="flex">
-          {detail.pipeline.map(stage => {
-            const Icon = stageIcons[stage];
-            return (
-              <li key={stage} className="group/stage relative flex flex-1 flex-col items-center gap-1.5 text-xs font-medium before:absolute before:inset-x-0 before:top-5 before:border-t-2 first:before:left-1/2 last:before:right-1/2">
-                <span className="relative grid size-10 place-items-center rounded-full border bg-page group-first/stage:bg-lilac group-last/stage:bg-mint">
-                  <Icon size={18} aria-hidden="true" />
-                </span>
-                {stage}
-              </li>
-            );
-          })}
-        </ol>
-        <SourceLink title={project.title} repo={project.repo} path={detail.path} label={fileLabels[filter]} />
-        <p className="text-sm text-muted lg:col-span-full">{detail.description}</p>
-      </article>
-    );
-  }
 
   if (filter === "System Design" && detail?.flow) {
     return (
@@ -283,8 +334,14 @@ function SchemaExplorer({ items }: { items: Project[] }) {
   if (!detail || detail === true || !detail.schema) return null;
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border lg:grid-cols-[15rem_1fr]">
-      <div role="group" aria-label="Select a schema" className="flex flex-wrap content-start gap-1 border-b bg-surface p-3 lg:flex-col lg:border-r lg:border-b-0">
+    <div className="grid grid-cols-1 overflow-hidden rounded-2xl border lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="bg-surface p-3 lg:hidden">
+        <select aria-label="Select a schema" value={selected} onChange={event => setSelected(Number(event.target.value))}
+          className="min-h-11 w-full rounded-lg bg-page px-3">
+          {items.map((item, index) => <option key={item.repo} value={index}>{item.title}</option>)}
+        </select>
+      </div>
+      <div role="group" aria-label="Select a schema" className="hidden content-start gap-1 border-r bg-surface p-3 lg:grid">
         {items.map((item, index) => (
           <button key={item.repo} type="button" aria-pressed={index === selected}
             onClick={() => setSelected(index)}
@@ -316,7 +373,7 @@ function SchemaExplorer({ items }: { items: Project[] }) {
                   {fields.map(([key, columns]) => (
                     <div key={key + columns} className="flex items-start gap-2 px-3 py-2 font-mono text-xs">
                       <dt className={`rounded px-1 ${key === "PK" ? "bg-mint" : key === "FK" ? "bg-lilac" : "bg-surface"}`}>{key}</dt>
-                      <dd>{columns}</dd>
+                      <dd className="wrap-anywhere">{columns}</dd>
                     </div>
                   ))}
                 </dl>
@@ -326,6 +383,23 @@ function SchemaExplorer({ items }: { items: Project[] }) {
         </div>
         {detail.schema.length > 1 && <p className="mb-2 text-xs text-muted">PK = primary key · FK = foreign key</p>}
         <p className="text-sm leading-relaxed">{detail.description}</p>
+        {detail.redis && (
+          <section className="mt-5 rounded-xl bg-surface/60 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <h4 className="font-semibold">{detail.redis.title}</h4>
+              <SourceLink title={project.title} repo={project.repo} path={detail.redis.path} label="View Redis code" />
+            </div>
+            <dl className="my-3 grid gap-2 text-sm">
+              {detail.redis.entries.map(([label, value]) => (
+                <div key={label} className="grid gap-1 @sm:grid-cols-[9rem_1fr]">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-mono text-xs leading-5 wrap-anywhere">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-sm leading-relaxed">{detail.redis.description}</p>
+          </section>
+        )}
       </article>
     </div>
   );
@@ -360,11 +434,6 @@ export function SelectedProjects() {
       </div>
       <p role="status" className="sr-only">{filter}, {visible.length} projects</p>
       {featured.length > 0 && <ProjectCarousel items={featured} />}
-      {filter === "DevOps & CI/CD" && (
-        <p className="mb-3 flex items-center gap-2 text-sm text-muted">
-          <GitBranch size={16} /> Workflow stages on <code className="rounded bg-surface px-2 py-1">main</code>
-        </p>
-      )}
       {filter === "All" ? (
         <details className="group mt-8 border-y">
           <summary className="flex cursor-pointer list-none items-center gap-3 py-4 hover:text-accent-ink [&::-webkit-details-marker]:hidden">
@@ -380,6 +449,7 @@ export function SelectedProjects() {
           <ProjectDirectory items={rows} frontend />
         </div>
       ) : filter === "Backend" ? <BackendExplorer items={rows} /> :
+        filter === "DevOps & CI/CD" ? <WorkflowGrid items={rows} /> :
         filter === "Database Design" ? <SchemaExplorer items={rows} /> : (
         <div className={filter === "System Design" ? "grid gap-4 md:grid-cols-2" : "contents"}>
           {rows.map(project => <ProjectRow key={project.repo} project={project} filter={filter} />)}

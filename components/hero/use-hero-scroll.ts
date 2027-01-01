@@ -28,10 +28,44 @@ export function useHeroScroll() {
         scene: [0, last], duration: last * 1000, ease: "linear", autoplay: false,
       });
       let frame = 0;
+      let timer = 0;
+      let startY = window.scrollY;
+      function sceneHeight() {
+        return (root.offsetHeight - pin.offsetHeight) / scrollLength;
+      }
+      function goToScene(index: number) {
+        window.scrollTo({
+          top: window.scrollY + root.getBoundingClientRect().top + sceneHeight() * index,
+          behavior: "smooth",
+        });
+      }
+      function settle() {
+        const delta = window.scrollY - startY;
+        startY = window.scrollY;
+        const height = sceneHeight();
+        const offset = -root.getBoundingClientRect().top;
+        // Leave the final hold and the rest of the page free to scroll.
+        if (offset <= 0 || offset >= last * height) return;
+        const position = offset / height;
+        const nearest = Math.round(position);
+        if (Math.abs(offset - nearest * height) <= 1) return;
+
+        // A short wheel gesture should advance even on a tall screen.
+        const origin = Math.round((offset - delta) / height);
+        const target = Math.abs(delta) >= 48 && nearest === origin
+          ? origin + Math.sign(delta) : nearest;
+        goToScene(Math.max(0, Math.min(last, target)));
+      }
+      function onScroll() {
+        schedule();
+        if (!("onscrollend" in document)) {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(settle, 160);
+        }
+      }
       function update() {
         frame = 0;
-        const distance = root.offsetHeight - pin.offsetHeight;
-        const position = Math.max(0, Math.min(last, -root.getBoundingClientRect().top / distance * scrollLength));
+        const position = Math.max(0, Math.min(last, -root.getBoundingClientRect().top / sceneHeight()));
         morph.seek(position * 1000);
         drawing.current?.renderAt(progress.scene);
         panels.forEach((panel,i) => {
@@ -44,17 +78,17 @@ export function useHeroScroll() {
         if (!frame) frame = requestAnimationFrame(update);
       }
       controls.forEach((button,i) => {
-        button.onclick = () => window.scrollTo({
-          top: scrollY + root.getBoundingClientRect().top + (root.offsetHeight-pin.offsetHeight)*i/scrollLength,
-          behavior: "smooth",
-        });
+        button.onclick = () => goToScene(i);
       });
       update();
-      window.addEventListener("scroll", schedule, {passive:true});
+      window.addEventListener("scroll", onScroll, { passive: true });
+      document.addEventListener("scrollend", settle);
       window.addEventListener("resize", schedule);
       dispose = () => {
         cancelAnimationFrame(frame);
-        window.removeEventListener("scroll", schedule);
+        window.clearTimeout(timer);
+        window.removeEventListener("scroll", onScroll);
+        document.removeEventListener("scrollend", settle);
         window.removeEventListener("resize", schedule);
         morph.revert();
         drawing.current?.renderAt(0);

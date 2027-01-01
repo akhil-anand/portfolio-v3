@@ -5,19 +5,19 @@
   },
   {
     label: "Backend engineering", title: ["Distributed", "systems"],
-    copy: "I build APIs and microservices with Node.js, Express and NestJS. My weather proxy caches forecasts so repeat requests can skip a call to the weather service.",
+    copy: "I build APIs and microservices with Node.js, Express and NestJS. I cache frequently requested data to reduce calls to external services.",
   },
   {
     label: "Frontend engineering", title: ["Mobile", "interfaces"],
-    copy: "I build mobile apps with React Native and responsive web apps with React. In SplitTrip, friends can check expenses and settle up from a phone.",
+    copy: "I build mobile apps with React Native and responsive web apps with React. I break complex workflows into steps that fit a phone screen.",
   },
   {
-    label: "System design", title: ["Design", "patterns"],
-    copy: "In Studio Desk, a Facade gives React components one place to call project actions. I use the Repository pattern to keep queries out of business logic.",
+    label: "System design", title: ["Reliable", "workflows"],
+    copy: "I design workflows that give users an immediate response while background workers handle time-consuming tasks, retry failures and prevent duplicate updates.",
   },
   {
     label: "Databases", title: ["Data &", "search"],
-    copy: "I model documents in MongoDB and relational data in PostgreSQL and Microsoft SQL Server. For full-text search, I use Elasticsearch.",
+    copy: "I design schemas and indexes around how applications read and write data. I use Redis to cache frequent lookups and Elasticsearch for full-text search.",
   },
   {
     label: "RabbitMQ", title: ["Event", "messaging"],
@@ -25,7 +25,7 @@
   },
   {
     label: "DevOps & CI/CD", title: ["Build &", "deploy"],
-    copy: "I automate builds and tests with GitHub Actions, package services in Docker containers and deploy them to AWS or on-premises servers.",
+    copy: "I automate builds and tests with Azure DevOps and GitHub Actions. I package services in Docker containers and deploy them to AWS or on-premises servers.",
   },
 ] as const;
 

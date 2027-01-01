@@ -1,13 +1,16 @@
 ﻿"use client";
 
-import { Asterisk, Blocks, FileUp, Smile, TestTubeDiagonal } from "lucide-react";
+import { Asterisk, Blocks, Box, FileUp, PanelsTopLeft, Smile, TestTubeDiagonal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { projects } from "@/lib/portfolio";
 
 const metrics = [
-  { value: 8, suffix: "+", label: "Microservices built", context: "Including sign-in and server-side rendering", icon: Blocks },
-  { value: 80, suffix: "%", label: "Test coverage", context: "Measured with Jest across backend services", icon: TestTubeDiagonal },
-  { value: 36, suffix: "%", label: "Gain in upload efficiency", context: "For bulk uploads in banking and automotive apps", icon: FileUp },
-  { value: 30, suffix: "%", label: "Rise in user satisfaction", context: "Across web apps my React team built", icon: Smile },
+  { value: 8, suffix: "+", label: "Microservices built", context: "I developed the microservices that power a customer loyalty platform.", icon: Blocks },
+  { value: 5, suffix: "+", label: "Monolithic applications", context: "I built applications for scholarship programs, banking, healthcare, construction and the automotive industry.", icon: Box },
+  { value: projects.filter(project => project.areas.Frontend).length, suffix: "", label: "Frontend applications", context: "I turned designs into responsive web interfaces using React, Angular and Next.js.", icon: PanelsTopLeft },
+  { value: 80, suffix: "%", label: "Test coverage", context: "I wrote Jest tests for backend services and tracked coverage across them.", icon: TestTubeDiagonal },
+  { value: 36, suffix: "%", label: "Gain in upload efficiency", context: "I optimized bulk file uploads for banking and automotive applications.", icon: FileUp },
+  { value: 30, suffix: "%", label: "Rise in user satisfaction", context: "I handled React development end to end, making the web applications easier to use.", icon: Smile },
 ];
 
 export function Impact() {
@@ -42,16 +45,21 @@ export function Impact() {
   return (
     <section ref={strip} aria-labelledby="impact-heading"
       className="my-8 rounded-3xl bg-[#1c1d1b] px-4 py-6 text-[#f8f7f2] sm:p-8 lg:my-12 lg:p-10">
-      <h2 id="impact-heading" className="label mb-0 flex items-center gap-2 border-b border-white/20 pb-5">
-        <Asterisk aria-hidden className="size-6 text-orange-600" strokeWidth={3} />
-        Engineering impact
-      </h2>
-      <dl className="mt-6 grid grid-cols-2 gap-y-8 lg:grid-cols-4">
+      <header className="border-b border-white/20 pb-6 lg:pb-8">
+        <p className="label flex items-center gap-2 text-[#c1c2bb]">
+          <Asterisk aria-hidden className="size-6 text-orange-600" strokeWidth={3} />
+          By the numbers
+        </p>
+        <h2 id="impact-heading" className="mt-3 mb-0 text-[clamp(2rem,5vw,5rem)] leading-tight tracking-[-.055em]">
+          Engineering impact
+        </h2>
+      </header>
+      <dl className="mt-6 grid grid-cols-2 gap-y-8 md:grid-cols-3">
         {metrics.map(({ value, suffix, label, context, icon: Icon }, index) => {
           const progress = Math.min(1, Math.max(0, (elapsed - index * 90) / 800));
           const number = Math.round(value * (1 - (1 - progress) ** 3));
           return (
-            <div key={label} className="flex flex-col border-white/20 odd:pr-3 even:border-l even:pl-3 sm:odd:pr-6 sm:even:pl-6 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-6 lg:[&:not(:last-child)]:pr-6">
+            <div key={label} className="flex flex-col border-white/20 max-md:odd:pr-3 max-md:even:border-l max-md:even:pl-3 md:px-5 md:[&:nth-child(3n+1)]:pl-0 md:[&:nth-child(3n)]:pr-0 md:[&:not(:nth-child(3n+1))]:border-l">
               <dt className="mt-3 text-balance text-base font-medium leading-tight tracking-tight sm:text-xl">
                 {label}
               </dt>

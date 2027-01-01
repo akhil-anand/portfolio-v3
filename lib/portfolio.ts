@@ -1,3 +1,4 @@
+import { storageDesigns } from "./storage-designs";
 import type { IconType } from "react-icons";
 import { SiReact, SiAngular, SiNextdotjs, SiTypescript, SiJavascript, SiRedux, SiTailwindcss, SiShadcnui, SiMui, SiAnimedotjs, SiNodedotjs, SiExpress, SiNestjs, SiMongodb, SiPostgresql, SiElasticsearch, SiSqlite, SiMongoose, SiRabbitmq, SiGithubactions, SiDocker, SiBootstrap } from "react-icons/si";
 import { FaAws } from "react-icons/fa";
@@ -5,18 +6,35 @@ import { DiMsqlServer } from "react-icons/di";
 import { TbTopologyStar3, TbApi, TbLayersIntersect, TbDatabase, TbGitBranch, TbServer } from "react-icons/tb";
 
 export const github = "https://github.com/akhil-anand";
-export const email = "akhilanand.ak01@gmail.com";
+export const email = "akhilanand.ak01@outlook.com";
 export const categories = ["Frontend", "Backend", "Database Design", "DevOps & CI/CD", "System Design", "Design Patterns"] as const;
 export type Category = (typeof categories)[number];
 
 export type PipelineStage = "Install" | "Lint" | "Build" | "Test" | "Export" | "Pages" | "Docker" | "Health" | "GHCR" | "Audit";
 
-type Focus = {
-  schema?: {
+export type StorageDesign = {
+  schema: {
     name: string;
     relation?: "1 → many" | "many → 1" | "0..1 → many";
-    fields: [key: "PK" | "FK" | "Unique" | "Embedded", columns: string][];
+    fields: [key: "PK" | "FK" | "Unique" | "Embedded" | "Index" | "Data", columns: string][];
   }[];
+  description: string;
+  redis?: {
+    title: string;
+    path: string;
+    entries: [label: string, value: string][];
+    description: string;
+  };
+};
+
+type Focus = {
+  walkthrough?: {
+    route: string;
+    metrics: string[];
+    steps: [action: string, outcome: string, values: string[]][];
+  };
+  schema?: StorageDesign["schema"];
+  redis?: StorageDesign["redis"];
   pipeline?: PipelineStage[];
   flow?: [string, string, string];
   tools?: string;
@@ -35,6 +53,23 @@ export type Project = {
   // true reuses the main project summary for that category.
   areas: Partial<Record<Category, Focus | true>>;
 };
+
+function backendProject(
+  title: string, repo: keyof typeof storageDesigns, tools: string[], description: string,
+  path: string, walkthrough: NonNullable<Focus["walkthrough"]>,
+): Project {
+  return {
+    title, repo, tools: ["NestJS", "PostgreSQL", ...tools], description,
+    areas: {
+      Backend: { description, path, walkthrough },
+      "Database Design": {
+        ...storageDesigns[repo],
+        tools: tools.includes("Redis") ? "PostgreSQL · Prisma · Redis" : "PostgreSQL · Prisma",
+        path: "prisma/schema.prisma",
+      },
+    },
+  };
+}
 
 export const projects: Project[] = [
   {
@@ -153,6 +188,86 @@ export const projects: Project[] = [
       hint: "Explore the sample Barista Express passport and check its warranty details.",
     },
   },
+  backendProject("API Rate Limiter", "API-Rate-Limiter", ["Redis", "Lua"],
+    "Enforce a shared request quota across API instances with atomic Redis scripts.",
+    "src/algorithms.js", {
+      route: "GET /resource",
+      metrics: ["HTTP status", "Remaining", "Window"],
+      steps: [
+        ["Request", "This client can make two requests per minute. The first uses one slot.", ["200", "1", "00:00"]],
+        ["Switch server", "A second server reads the same Redis counter and uses the last slot.", ["200", "0", "00:10"]],
+        ["Try again", "The quota is exhausted. Retry-After tells the client to wait 40 seconds.", ["429", "0", "00:20"]],
+        ["Wait 40s", "A new fixed window opens and the next request succeeds.", ["200", "1", "01:00"]],
+      ],
+    }),
+  backendProject("Roomwire Chat", "realtime-chat-application-NodeJS", ["WebSocket"],
+    "Stream committed messages to private rooms and replay missed messages after a disconnect.",
+    "src/chat.js", {
+      route: "POST /rooms/:roomId/messages",
+      metrics: ["Messages", "Broadcasts", "Result"],
+      steps: [
+        ["Send hello", "The server saves “Hello!” and broadcasts it once. The sender loses the HTTP response.", ["1", "1", "Saved"]],
+        ["Retry send", "The same client ID and body return the original message without another broadcast.", ["1", "1", "Replay"]],
+        ["Change body", "Reusing the client ID with different text causes a conflict. The original stays intact.", ["1", "1", "409"]],
+      ],
+    }),
+  backendProject("Inventory Management", "Inventory-Management-NestJS", ["Prisma"],
+    "Track stock transfers between warehouses and keep an audit trail for every movement.",
+    "src/service.js", {
+      route: "POST /movements",
+      metrics: ["North", "South", "Movements"],
+      steps: [
+        ["Receive 30", "North receives 30 units of BOLT-08.", ["30", "0", "1"]],
+        ["Transfer 12", "One transaction debits North and credits South.", ["18", "12", "2"]],
+        ["Retry transfer", "The request ID matches the last transfer. The service returns its receipt without moving stock twice.", ["18", "12", "2"]],
+      ],
+    }),
+  backendProject("Notification Service", "Notification-Service-NestJS", ["BullMQ", "Redis"],
+    "Queue in-app notifications for background delivery and track retries by job ID.",
+    "src/notifications/queue.js", {
+      route: "POST /notifications",
+      metrics: ["Job state", "Attempts", "Inbox"],
+      steps: [
+        ["Queue message", "The API returns 202 Accepted with a job ID for “Your order has shipped”.", ["Waiting", "0", "0"]],
+        ["Fail delivery", "The database is unavailable. BullMQ schedules a retry in one second.", ["Delayed", "1", "0"]],
+        ["Retry delivery", "The worker commits the message to the recipient’s inbox and completes the job.", ["Completed", "2", "1"]],
+      ],
+    }),
+  backendProject("Expense Sharing", "Splitwise-style-Expense-Sharing-NestJS", ["Prisma"],
+    "Split group bills down to the last paisa and suggest repayments from net balances.",
+    "src/algorithms.js", {
+      route: "GET /groups/:groupId/balances",
+      metrics: ["Alice", "Bob", "Cara"],
+      steps: [
+        ["Split ₹100", "Alice pays for lunch. The first member in ID order takes the extra paisa so the shares total exactly ₹100.", ["₹33.34", "₹33.33", "₹33.33"]],
+        ["Net balances", "Subtract each share from what that person paid. Bob and Cara each owe Alice ₹33.33.", ["+₹66.66", "−₹33.33", "−₹33.33"]],
+        ["Record payment", "Alice records Bob’s repayment. Only Cara’s payment remains.", ["+₹33.33", "₹0", "−₹33.33"]],
+      ],
+    }),
+  backendProject("Website Uptime Monitor", "Website-Uptime-Monitor-NodeJS", ["Node.js"],
+    "Schedule HTTP checks and track each outage from the first failure through recovery.",
+    "src/repository.js", {
+      route: "GET /monitors/:id/summary?hours=24",
+      metrics: ["Checks", "Uptime", "Open incidents"],
+      steps: [
+        ["HTTP 200", "The first scheduled check succeeds.", ["1", "100%", "0"]],
+        ["HTTP 503", "The site stops responding successfully. The monitor opens an incident.", ["2", "50%", "1"]],
+        ["Timeout", "The next check also fails. Both failures belong to the same outage.", ["3", "33.33%", "1"]],
+        ["Recover", "The next successful check closes the incident. Two of four checks succeeded.", ["4", "50%", "0"]],
+      ],
+    }),
+  backendProject("Job Application Tracker", "Job-Application-Tracker-NestJS", ["Prisma"],
+    "Track applications, schedule reminders and prevent stale edits from overwriting progress.",
+    "src/workflow.js", {
+      route: "POST /applications/:id/transitions",
+      metrics: ["Stage", "Version", "Result"],
+      steps: [
+        ["Save job", "Two tabs open the same saved listing at version 1.", ["Saved", "1", "Created"]],
+        ["Apply", "The first tab records the application and increments the version.", ["Applied", "2", "Updated"]],
+        ["Edit stale tab", "The second tab sends version 1. The API rejects the stale update with a conflict.", ["Applied", "2", "409"]],
+        ["Refresh & retry", "With version 2, the second tab can record the interview.", ["Interview", "3", "Updated"]],
+      ],
+    }),
   {
     title: "Movie Ticket Booking API",
     repo: "Movie-Ticket-Booking-API",

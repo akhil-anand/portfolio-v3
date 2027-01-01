@@ -28,6 +28,40 @@
 .label { font: 500 13px monospace; text-transform: uppercase; letter-spacing: .09em; }
 
 
+.workflow-flow {
+  --flow-accent: light-dark(#80858a, #93989d);
+}
+.workflow-flow li:not(:last-child)::before,
+.workflow-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 19px;
+  width: 100%;
+  height: 1px;
+  background: light-dark(#cccac4, #484a46);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workflow-flow li span {
+    animation: stage-light 650ms ease-out both;
+    animation-delay: inherit;
+  }
+  .workflow-flow li:not(:last-child)::after {
+    background: var(--flow-accent);
+    transform-origin: left;
+    animation: stage-link 650ms linear both;
+    animation-delay: inherit;
+  }
+}
+@keyframes stage-light {
+  45% { border-color: var(--flow-accent); }
+}
+@keyframes stage-link {
+  from { transform: scaleX(0); opacity: 0; }
+  60% { opacity: .8; }
+  to { transform: scaleX(1); opacity: 0; }
+}
+
 [data-stack="Frontend"] {
   --dots: light-dark(#0284ad, #45cdf1), light-dark(#345ac9, #829fff);
 }
@@ -114,6 +148,11 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   html { scroll-behavior: smooth; }
+
+  /* The pinned hero handles its own scenes. Taller sections need free scrolling. */
+  html:has(#top > .story) { scroll-snap-type: y proximity; }
+  #top > .story ~ section { scroll-snap-align: start; }
+  #top > .story ~ footer { scroll-snap-align: end; }
   .signal { animation: blink 1.6s steps(2) infinite; }
   .packets { animation: route 1.3s linear infinite; }
 

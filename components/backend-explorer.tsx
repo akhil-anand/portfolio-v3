@@ -96,6 +96,47 @@ function EndpointViewer({ routes, repo }: { routes: Endpoint[]; repo: string }) 
   );
 }
 
+type Walkthrough = NonNullable<Exclude<Project["areas"]["Backend"], true | undefined>["walkthrough"]>;
+
+export function Scenario({ demo }: { demo: Walkthrough }) {
+  const [index, setIndex] = useState(0);
+  const { route, metrics, steps } = demo;
+  const [, outcome, values] = steps[index];
+  const last = index === steps.length - 1;
+  return (
+    <section aria-label={route + " simulation"} className="mt-5 rounded-xl border p-3 sm:p-5">
+      <p className="mb-2 text-xs text-muted">Guided simulation · No requests sent</p>
+      <code className="break-all text-sm">{route}</code>
+      <div role="group" aria-label="Simulation steps" className="my-4 flex flex-wrap gap-2">
+        {steps.map(([action], i) => (
+          <button type="button" key={action} aria-pressed={i === index} onClick={() => setIndex(i)}
+            className="min-h-10 cursor-pointer rounded-lg border px-3 text-sm hover:border-orange-600 aria-pressed:bg-ink aria-pressed:text-page">
+            {i + 1}. {action}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <dl className="grid grid-cols-3 gap-2 rounded-xl bg-[#17191f] px-2 py-5 text-center text-white">
+          {metrics.map((label, i) => (
+            <div key={label}>
+              <dt className="text-xs text-zinc-300">{label}</dt>
+              <dd className="mt-2 text-sm font-semibold tabular-nums text-emerald-300 sm:text-lg">{values[i]}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 min-h-16 text-sm leading-relaxed">{outcome}</p>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <span className="text-xs text-muted">Step {index + 1} of {steps.length}</span>
+        <button type="button" onClick={() => setIndex(last ? 0 : index + 1)}
+          className="min-h-11 cursor-pointer rounded-full bg-ink px-4 text-sm font-medium text-page">
+          {last ? "Replay" : "Next · " + steps[index + 1][0]}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function BackendExplorer({ items }: { items: Project[] }) {
   const [selected, setSelected] = useState(0);
   const project = items[selected];
@@ -105,13 +146,13 @@ export function BackendExplorer({ items }: { items: Project[] }) {
   const routes = endpoints[repo];
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 overflow-hidden rounded-2xl border lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div className="bg-surface p-3">
         <select aria-label="Backend project" value={selected} onChange={e => setSelected(Number(e.target.value))}
           className="min-h-11 w-full rounded-lg bg-page px-3 lg:hidden">
           {items.map((item, index) => <option key={item.repo} value={index}>{item.title}</option>)}
         </select>
-        <div role="group" aria-label="Backend projects" className="hidden gap-1 lg:grid">
+        <div role="group" aria-label="Backend projects" className="hidden max-h-[36rem] gap-1 overflow-y-auto lg:grid">
           {items.map((item, index) => (
             <button key={item.repo} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}
               className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-left text-sm font-medium hover:text-accent-ink aria-pressed:bg-page aria-pressed:text-accent-ink">
@@ -130,7 +171,8 @@ export function BackendExplorer({ items }: { items: Project[] }) {
               target="_blank" rel="noopener noreferrer">View module</a>
           )}
         </p>
-        {routes?.length ? <EndpointViewer key={repo} routes={routes} repo={repo} /> : (
+        {detail.walkthrough ? <Scenario key={repo} demo={detail.walkthrough} /> :
+          routes?.length ? <EndpointViewer key={repo} routes={routes} repo={repo} /> : (
           <a href={`${github}/${repo}`} target="_blank" rel="noopener noreferrer">View repository</a>
         )}
       </article>
